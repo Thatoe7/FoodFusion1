@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css">
+    <title>Document</title>
+    <style>
+
+        /* ========== EVENTS CAROUSEL IMPROVEMENTS ========== */
+        .events-carousel-section {
+            padding: 80px 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 48px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .events-swiper {
+            position: relative;
+            padding: 16px 60px;
+            overflow: visible;
+        }
+
+        .events-swiper .swiper-slide {
+            width: 690px;
+            height: auto;
+        }
+        .events-swiper .swiper-wrapper {
+            width: max-content;
+        }
+
+        .event-card {
+            position: relative;
+            height: 414px;
+            border-radius: 28px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: var(--transition);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .event-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .event-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(0, 0, 0, 0.6) 0%,
+                rgba(0, 0, 0, 0.3) 50%,
+                rgba(0, 0, 0, 0.7) 100%
+            );
+            transition: var(--transition);
+        }
+
+        .event-card:hover .event-overlay {
+            background: linear-gradient(
+                135deg,
+                rgba(0, 0, 0, 0.5) 0%,
+                rgba(0, 0, 0, 0.2) 50%,
+                rgba(0, 0, 0, 0.6) 100%
+            );
+        }
+
+        .event-content {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 18px 27px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 3;
+        }
+
+        .event-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
+            line-height: 1.3;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            max-width: 80%;
+        }
+
+        .event-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex-grow: 1;
+            justify-content: flex-end;
+            margin-bottom: 5px;
+        }
+
+        .event-location,
+        .event-time {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.4rem;
+            font-weight: 500;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .event-location i,
+        .event-time i {
+            width: 20px;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 1.2rem;
+        }
+
+        /* View Button */
+        .event-btn {
+            position: absolute;
+            bottom: 27px;
+            right: 27px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .event-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .event-btn i {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .event-btn:hover i {
+            transform: translateX(7px);
+        }
+
+        .swiper-nav-prev,
+        .swiper-nav-next {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+            font-size: 1.5rem;
+        }
+
+        .swiper-nav-prev:hover,
+        .swiper-nav-next:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .swiper-nav-prev  {
+            left: 10px;
+        }
+
+        .swiper-nav-next {
+            right: 10px;
+        }
+        .swiper-nav-prev.swiper-button-disabled,
+        .swiper-nav-next.swiper-button-disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+                /* Swiper Pagination */
+        .swiper-pagination {
+            position: relative;
+            bottom: auto;
+            margin-top: 32px;
+            z-index: 10;
+        }
+
+        .swiper-pagination .swiper-pagination-bullet {
+            background: rgba(255, 255, 255, 0.3);
+            width: 10px;
+            height: 10px;
+            transition: all 0.3s ease;
+            opacity: 1;
+        }
+
+        .swiper-pagination .swiper-pagination-bullet-active {
+            background: #ffffff;
+            width: 30px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    
+        <!-- Events Carousel Section -->
+        <section class="events-carousel-section" data-page="events">
+            <div class="container">
+                <div class="section-header animate-fade">
+                    <h2 class="section-title">Upcoming Cooking Events</h2>
+                    <p class="section-subtitle">Join our exclusive culinary workshops</p>
+                </div>
+                
+                <div class="swiper events-swiper">
+                    <div class="swiper-wrapper">
+                        <!-- Event Card 1 -->
+                        <div class="swiper-slide">
+                            <div class="event-card" data-bg="https://images.unsplash.com/photo-1512132411229-c30391241dd8?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y29va2luZyUyMGV2ZW50cyUyMHN1c2hpfGVufDB8fDB8fHww">
+                                <div class="event-overlay"></div>
+                                <div class="event-content">
+                                    <h3 class="event-title">The Art of Sushi Making</h3>
+                                    <div class="event-details">
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>Tokyo Kitchen Studio</span>
+                                        </div>
+                                        <div class="event-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>March 15, 2025 • 2:00 PM</span>
+                                        </div>
+                                    </div>
+                                    <button class="event-btn">
+                                        <span>View Event</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Event Card 2 -->
+                        <div class="swiper-slide">
+                            <div class="event-card" data-bg="https://images.unsplash.com/photo-1603038129011-fac7d6e3341a?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTJ8fGNvb2tpbmclMjBldmVudHN8ZW58MHx8MHx8fDA%3D">
+                                <div class="event-overlay"></div>
+                                <div class="event-content">
+                                    <h3 class="event-title">Italian Pasta Workshop</h3>
+                                    <div class="event-details">
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>Bella Italia Culinary Center</span>
+                                        </div>
+                                        <div class="event-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>March 22, 2025 • 6:00 PM</span>
+                                        </div>
+                                    </div>
+                                    <button class="event-btn">
+                                        <span>View Event</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Event Card 3 -->
+                        <div class="swiper-slide">
+                            <div class="event-card" data-bg="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=800&auto=format&fit=crop">
+                                <div class="event-overlay"></div>
+                                <div class="event-content">
+                                    <h3 class="event-title">French Pastry Masterclass</h3>
+                                    <div class="event-details">
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>Le Cordon Bleu Academy</span>
+                                        </div>
+                                        <div class="event-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>March 29, 2025 • 10:00 AM</span>
+                                        </div>
+                                    </div>
+                                    <button class="event-btn">
+                                        <span>View Event</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Event Card 4 -->
+                        <div class="swiper-slide">
+                            <div class="event-card" data-bg="https://images.unsplash.com/photo-1464867037750-e4ebec103b42?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8Y29va2luZyUyMGV2ZW50c3xlbnwwfHwwfHx8MA%3D%3D">
+                                <div class="event-overlay"></div>
+                                <div class="event-content">
+                                    <h3 class="event-title">Thai Street Food Experience</h3>
+                                    <div class="event-details">
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>Bangkok Spice Kitchen</span>
+                                        </div>
+                                        <div class="event-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>April 5, 2025 • 7:00 PM</span>
+                                        </div>
+                                    </div>
+                                    <button class="event-btn">
+                                        <span>View Event</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Event Card 5 -->
+                        <div class="swiper-slide">
+                            <div class="event-card" data-bg="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?q=80&w=800&auto=format&fit=crop">
+                                <div class="event-overlay"></div>
+                                <div class="event-content">
+                                    <h3 class="event-title">Molecular Gastronomy Lab</h3>
+                                    <div class="event-details">
+                                        <div class="event-location">
+                                            <i class="fas fa-map-marker-alt"></i>
+                                            <span>Modern Cuisine Institute</span>
+                                        </div>
+                                        <div class="event-time">
+                                            <i class="fas fa-clock"></i>
+                                            <span>April 12, 2025 • 3:00 PM</span>
+                                        </div>
+                                    </div>
+                                    <button class="event-btn">
+                                        <span>View Event</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="swiper-pagination"></div>
+                    <!-- Navigation Arrows -->
+                    <div class="swiper-nav-prev">
+                        <i class="fas fa-chevron-left"></i>
+                    </div>
+                    <div class="swiper-nav-next">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <!-- Initialize Swiper -->
+    <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+    <script> 
+        document.addEventListener('DOMContentLoaded', function() {
+            const tooltipText = document.getElementById('tooltipText');
+            const centerDecoration = document.querySelector('.center-decoration');
+            
+            function initializeTooltip() {
+                if (tooltipText) {
+                    const text = tooltipText.textContent;
+                    tooltipText.innerHTML = '';
+                    
+                    // Create span for each character and set dynamic delays
+                    for (let i = 0; i < text.length; i++) {
+                        const span = document.createElement('span');
+                        span.className = 'tooltip-letter';
+                        span.textContent = text[i] === ' ' ? '\u00A0' : text[i];
+                        
+                        // Dynamic delay: 0.15s base + 0.03s per letter
+                        const delay = 0.15 + (i * 0.03);
+                        span.style.transitionDelay = `${delay}s`;
+                        
+                        tooltipText.appendChild(span);
+                    }
+                }
+            }
+
+            // Initialize the tooltip
+            initializeTooltip();
+
+            // Hover control for smooth reset
+            let hoverTimeout;
+            
+            centerDecoration.addEventListener('mouseenter', function() {
+                clearTimeout(hoverTimeout);
+                tooltipText.offsetHeight; // Force reflow
+            });
+
+            centerDecoration.addEventListener('mouseleave', function() {
+                hoverTimeout = setTimeout(() => {
+                    // Reset handled by CSS
+                }, 50);
+            });
+            centerDecoration.addEventListener('click', function() {
+                window.location.href = 'about-us.php';
+            });
+        });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Set background images
+        document.querySelectorAll('.event-card').forEach(card => {
+            const bgUrl = card.getAttribute('data-bg');
+            if (bgUrl) {
+                card.style.backgroundImage = `url(${bgUrl})`;
+            }
+        });
+
+        // Initialize Swiper
+        const eventsSwiper = new Swiper('.events-swiper', {
+            slidesPerView: 'auto',
+            spaceBetween: 24,
+            grabCursor: true,
+            centeredSlides: true,
+            loop: true,
+            navigation: {
+                nextEl: '.swiper-nav-next',
+                prevEl: '.swiper-nav-prev',
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            breakpoints: {
+                320: { spaceBetween: 16 },
+                640: { spaceBetween: 18 },
+                768: { spaceBetween: 20 },
+                1024: { spaceBetween: 22 },
+                1200: { spaceBetween: 24 }
+            }
+        });
+        
+        // Add scroll animation observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade');
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+        
+        document.querySelectorAll('.card, .section-header').forEach(el => {
+            observer.observe(el);
+        });
+    });
+    </script>
+</body>
+</html>
