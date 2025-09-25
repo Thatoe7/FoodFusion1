@@ -21,23 +21,23 @@ $where_conditions = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_type LIKE ?)";
+    $where_conditions[] = "(r.title LIKE ? OR r.description LIKE ? OR ct.cuisine_name LIKE ?)";
     $search_term = "%$search%";
     $params = array_merge($params, [$search_term, $search_term, $search_term]);
 }
 
 if (!empty($cuisine_filter)) {
-    $where_conditions[] = "cuisine_type = ?";
+    $where_conditions[] = "ct.cuisine_name = ?";
     $params[] = $cuisine_filter;
 }
 
 if (!empty($dietary_filter)) {
-    $where_conditions[] = "dietary_type = ?";
+    $where_conditions[] = "dt.dietary_name = ?";
     $params[] = $dietary_filter;
 }
 
 if (!empty($difficulty_filter)) {
-    $where_conditions[] = "difficulty = ?";
+    $where_conditions[] = "r.difficulty = ?";
     $params[] = $difficulty_filter;
 }
 
@@ -47,25 +47,49 @@ if (!in_array($sort_by, $valid_sorts)) {
     $sort_by = 'created_at';
 }
 
-// Build final query
-$base_query = "SELECT r.*, u.first_name, u.last_name 
+// Build final query with normalized schema
+$base_query = "SELECT 
+                r.recipe_id, 
+                r.title, 
+                r.description, 
+                r.image_url, 
+                r.slug,
+                r.difficulty, 
+                r.servings, 
+                r.prep_time, 
+                r.cook_time, 
+                r.total_time,
+                r.view_count,
+                r.is_featured,
+                r.created_at,
+                ct.cuisine_name as cuisine_type,
+                dt.dietary_name as dietary_type,
+                rc.category_name as category,
+                CONCAT(u.first_name, ' ', u.last_name) as author_name,
+                AVG(rr.rating) as average_rating,
+                COUNT(rr.rating_id) as rating_count
                FROM Recipes r 
-               LEFT JOIN Users u ON r.user_id = u.user_id";
+               LEFT JOIN Users u ON r.user_id = u.user_id
+               LEFT JOIN Cuisine_Types ct ON r.cuisine_id = ct.cuisine_id
+               LEFT JOIN Dietary_Types dt ON r.dietary_id = dt.dietary_id
+               LEFT JOIN Recipe_Categories rc ON r.category_id = rc.category_id
+               LEFT JOIN Recipe_Ratings rr ON r.recipe_id = rr.recipe_id
+               WHERE r.is_published = TRUE";
 
 if (!empty($where_conditions)) {
-    $base_query .= " WHERE " . implode(" AND ", $where_conditions);
+    $base_query .= " AND " . implode(" AND ", $where_conditions);
 }
 
-$base_query .= " ORDER BY r.$sort_by DESC";
+$base_query .= " GROUP BY r.recipe_id ORDER BY r.$sort_by DESC";
 
 // Execute query
 $stmt = $pdo->prepare($base_query);
 $stmt->execute($params);
 $recipes = $stmt->fetchAll();
 
-// Get unique values for filter dropdowns
-$cuisines = $pdo->query("SELECT DISTINCT cuisine_type FROM Recipes WHERE cuisine_type IS NOT NULL ORDER BY cuisine_type")->fetchAll();
-$dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE dietary_type IS NOT NULL ORDER BY dietary_type")->fetchAll();
+// Get unique values for filter dropdowns using normalized schema
+$cuisines = $pdo->query("SELECT cuisine_name FROM Cuisine_Types ORDER BY cuisine_name")->fetchAll();
+$dietary_types = $pdo->query("SELECT dietary_name FROM Dietary_Types ORDER BY dietary_name")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -80,6 +104,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Jevelin Theme CSS -->
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <link rel="stylesheet" href="assets/css/header.css">
     
     <style>

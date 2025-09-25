@@ -38,11 +38,35 @@ function total_minutes($prep, $cook) {
 
 // Fetch dynamic content
 try {
-    // Featured recipes (latest)
+    // Featured recipes (latest) - Updated for normalized schema
     $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
-        ORDER BY created_at DESC
+        SELECT 
+            r.recipe_id, 
+            r.title, 
+            r.description, 
+            r.image_url, 
+            r.slug,
+            ct.cuisine_name as cuisine_type, 
+            dt.dietary_name as dietary_type, 
+            r.difficulty, 
+            r.servings, 
+            r.prep_time, 
+            r.cook_time, 
+            r.total_time,
+            r.view_count,
+            r.is_featured,
+            r.created_at,
+            CONCAT(u.first_name, ' ', u.last_name) as author_name,
+            AVG(rr.rating) as average_rating,
+            COUNT(rr.rating_id) as rating_count
+        FROM Recipes r
+        LEFT JOIN Cuisine_Types ct ON r.cuisine_id = ct.cuisine_id
+        LEFT JOIN Dietary_Types dt ON r.dietary_id = dt.dietary_id
+        LEFT JOIN Users u ON r.user_id = u.user_id
+        LEFT JOIN Recipe_Ratings rr ON r.recipe_id = rr.recipe_id
+        WHERE r.is_published = TRUE
+        GROUP BY r.recipe_id
+        ORDER BY r.is_featured DESC, r.created_at DESC
         LIMIT 6
     ");
     $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -97,19 +121,13 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
     <!-- Font Awesome Free 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <link rel="stylesheet" href="assets/css/header.css">
     <style>
+        /* Override theme variables for homepage specific styling */
         :root {
-            --primary-bg: #FFFFFF;
-            --secondary-bg: #000000ff;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff; 
+            --hero-gradient: linear-gradient(135deg, rgba(44, 62, 80, 0.9) 0%, rgba(231, 76, 60, 0.8) 100%);
+            --hero-overlay: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.2) 100%);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: var(--primary-bg); color: var(--primary-text); line-height: 1.6; }
@@ -125,16 +143,33 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
         .welcome-alert { background: linear-gradient(135deg, var(--success-color), #48BB78); color: white; padding: 1rem; text-align: center; position: fixed; top: 80px; left: 50%; transform: translateX(-50%); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 1002; max-width: 500px; width: 90%; }
         .welcome-alert .close-btn { position: absolute; top: 0.5rem; right: 0.75rem; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.8; }
 
-        /* Hero */
-        .hero { padding: 150px 0 40px; text-align: center;  
-                background: 
-                linear-gradient(135deg, rgba(92, 92, 92, 0.8) 0%, rgba(224, 238, 252, 0.8) 100%),
-                url('images/carbonara.jpg') no-repeat center center;
-                background-size: cover; 
-                background-attachment: fixed;
-                background-blend-mode: overlay; 
-                background-color: rgba(255, 255, 255, 0.6);
-            }
+        /* Hero Section - Jevelin Inspired */
+        .hero { 
+            padding: 160px 0 80px; 
+            text-align: center;
+            background: var(--hero-gradient),
+                        url('images/carbonara.jpg') no-repeat center center;
+            background-size: cover; 
+            background-attachment: fixed;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--hero-overlay);
+            z-index: 1;
+        }
+        
+        .hero-container {
+            position: relative;
+            z-index: 2;
+        }
         .hero-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
         .hero h1 { font-family: 'Poppins', sans-serif; font-size: 3.2rem; font-weight: 700; margin-bottom: 1rem; }
         .hero p { font-size: 1.1rem; color: var(--secondary-text); margin-bottom: 1.5rem; max-width: 700px; margin-left: auto; margin-right: auto; }
@@ -155,17 +190,142 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
         .section-header h2 { font-family: 'Poppins', sans-serif; font-size: 2.1rem; font-weight: 600; margin-bottom: 0.5rem; }
         .section-header p { color: var(--secondary-text); }
 
-        /* Recipe grid */
-        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .recipe-card { background: white; border-radius: 16px; box-shadow: 0 8px 30px var(--card-shadow); overflow: hidden; transition: var(--transition); cursor: pointer; display: flex; flex-direction: column; }
-        .recipe-card:hover { transform: translateY(-6px); }
-        .recipe-image { width: 100%; height: 200px; background: linear-gradient(45deg, var(--accent-color), var(--hover-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; position: relative; }
-        .recipe-content { padding: 1rem 1.25rem 1.25rem; flex: 1; display: flex; flex-direction: column; }
-        .recipe-title { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
-        .recipe-description { color: var(--secondary-text); font-size: 0.95rem; margin-bottom: 0.75rem; }
-        .recipe-tags { display: flex; gap: 0.5rem; margin-top: auto; flex-wrap: wrap; }
-        .tag { background: #f8f9fa; color: var(--secondary-text); padding: 0.25rem 0.6rem; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
-        .tag.difficulty { background: var(--accent-color); color: white; }
+        /* Recipe Grid - Jevelin Style */
+        .recipe-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: var(--space-8); 
+            margin: var(--space-12) 0;
+        }
+        
+        .recipe-card { 
+            background: var(--white); 
+            border-radius: var(--radius-3xl); 
+            box-shadow: var(--shadow-md); 
+            overflow: hidden; 
+            transition: var(--transition-all); 
+            cursor: pointer; 
+            display: flex; 
+            flex-direction: column;
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+        
+        .recipe-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: var(--shadow-2xl);
+            border-color: var(--accent-primary);
+        }
+        
+        .recipe-image { 
+            width: 100%; 
+            height: 240px; 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+        
+        .recipe-card:hover .recipe-image img {
+            transform: scale(1.1);
+        }
+        
+        .recipe-badge {
+            position: absolute;
+            top: var(--space-4);
+            right: var(--space-4);
+            background: var(--accent-primary);
+            color: var(--white);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .recipe-content { 
+            padding: var(--space-6); 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .recipe-title { 
+            font-family: var(--font-heading); 
+            font-size: var(--text-xl); 
+            font-weight: 600; 
+            margin-bottom: var(--space-3); 
+            color: var(--text-primary);
+            line-height: var(--leading-tight);
+        }
+        
+        .recipe-description { 
+            color: var(--text-secondary); 
+            font-size: var(--text-sm); 
+            margin-bottom: var(--space-4); 
+            line-height: var(--leading-relaxed);
+            flex: 1;
+        }
+        
+        .recipe-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+            padding-bottom: var(--space-4);
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .recipe-time {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            color: var(--text-muted);
+            font-size: var(--text-sm);
+        }
+        
+        .recipe-rating {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            color: var(--accent-secondary);
+            font-size: var(--text-sm);
+        }
+        
+        .recipe-tags { 
+            display: flex; 
+            gap: var(--space-2); 
+            margin-top: auto; 
+            flex-wrap: wrap; 
+        }
+        
+        .tag { 
+            background: var(--bg-secondary); 
+            color: var(--text-secondary); 
+            padding: var(--space-1) var(--space-3); 
+            border-radius: var(--radius-full); 
+            font-size: var(--text-xs); 
+            font-weight: 500; 
+            border: 1px solid var(--border-light);
+        }
+        
+        .tag.difficulty { 
+            background: var(--accent-primary); 
+            color: var(--white); 
+            border-color: var(--accent-primary);
+        }
+        
+        .tag.cuisine {
+            background: var(--accent-info);
+            color: var(--white);
+            border-color: var(--accent-info);
+        }
         .call-to-action-card {
             background-color: #f8f9fa; /* A subtle background color */
             border: 2px dashed var(--divider-color); /* A dashed border to stand out */
@@ -743,16 +903,35 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             $img = $r['image_url'] ?: 'images/placeholder-recipe.jpg';
             $minutes = total_minutes($r['prep_time'], $r['cook_time']);
             ?>
-            <article class="recipe-card" onclick="location.href='recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
+            <article class="recipe-card animate-slideUp" onclick="location.href='recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
                 <div class="recipe-image">
-                    <img src="<?php echo h($img); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                    <img src="<?php echo h($img); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy">
+                    <?php if (!empty($r['average_rating'])): ?>
+                        <div class="recipe-badge">
+                            <i class="fas fa-star"></i> <?php echo number_format($r['average_rating'], 1); ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="recipe-content">
                     <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
-                    <p class="recipe-description"><?php echo h(excerpt($r['description'],50)); ?></p>
+                    <p class="recipe-description"><?php echo h(excerpt($r['description'], 80)); ?></p>
+                    
+                    <div class="recipe-meta">
+                        <div class="recipe-time">
+                            <i class="far fa-clock"></i>
+                            <span><?php echo $minutes ? $minutes . ' mins' : ($r['total_time'] ? $r['total_time'] . ' mins' : 'N/A'); ?></span>
+                        </div>
+                        <?php if (!empty($r['rating_count'])): ?>
+                            <div class="recipe-rating">
+                                <i class="fas fa-star"></i>
+                                <span><?php echo (int)$r['rating_count']; ?> reviews</span>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                    
                     <div class="recipe-tags">
-                        <?php if (!empty($r['cuisine_type'])): ?><span class="tag"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
-                        <?php if ($minutes): ?><span class="tag"><?php echo $minutes; ?> mins</span><?php endif; ?>
+                        <?php if (!empty($r['cuisine_type'])): ?><span class="tag cuisine"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
+                        <?php if (!empty($r['dietary_type'])): ?><span class="tag"><?php echo h($r['dietary_type']); ?></span><?php endif; ?>
                         <?php if (!empty($r['difficulty'])): ?><span class="tag difficulty"><?php echo h($r['difficulty']); ?></span><?php endif; ?>
                     </div>
                 </div>
@@ -1397,5 +1576,8 @@ class EventsCarousel {
         new EventsCarousel();
     });
 </script>
+
+<!-- Modern Interactions Script -->
+<script src="assets/js/modern-interactions.js"></script>
 </body>
 </html>

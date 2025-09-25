@@ -2,6 +2,7 @@
 /**
  * FoodFusion Database Connection
  * Secure database connection with error handling
+ * Updated to use normalized database2.sql schema
  */
 
 // Database configuration
