@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theme System Test - FoodFusion</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Theme System CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/header.css">
+    
+    <style>
+        .test-section {
+            padding: var(--spacing-3xl) 0;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--spacing-xl);
+            margin-top: var(--spacing-xl);
+        }
+        
+        .demo-card {
+            background: var(--card-bg);
+            border: 1px solid var(--divider-color);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-base);
+        }
+        
+        .demo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--accent-primary);
+        }
+        
+        .color-swatch {
+            width: 100%;
+            height: 60px;
+            border-radius: var(--radius-md);
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .swatch-primary { background: var(--accent-primary); }
+        .swatch-secondary { background: var(--accent-secondary); }
+        .swatch-tertiary { background: var(--accent-tertiary); }
+        .swatch-success { background: var(--success-color); }
+        .swatch-warning { background: var(--warning-color); }
+        .swatch-error { background: var(--error-color); }
+    </style>
+</head>
+<body>
+    <!-- Mock Navigation for Testing -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">FoodFusion</a>
+            
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active">Home</a></li>
+                <li><a href="#" class="nav-link">About</a></li>
+                <li><a href="#" class="nav-link">Recipes</a></li>
+                <li><a href="#" class="nav-link">Community</a></li>
+            </ul>
+            
+            <div class="auth-buttons">
+                <!-- Theme Toggle -->
+                <div class="theme-toggle-wrapper">
+                    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+                        <i class="fas fa-sun theme-icon sun"></i>
+                        <i class="fas fa-moon theme-icon moon"></i>
+                    </button>
+                </div>
+                
+                <a href="#" class="btn btn-secondary">Login</a>
+                <a href="#" class="btn btn-primary">Sign Up</a>
+                
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="section section-lg bg-gradient text-center">
+        <div class="container">
+            <h1>Theme System Test</h1>
+            <p class="text-lg mb-xl">Testing the Jevelin-inspired theme system with dark/light mode toggle</p>
+            <div class="flex gap-lg justify-center">
+                <button class="btn btn-primary btn-lg">Primary Button</button>
+                <button class="btn btn-secondary btn-lg">Secondary Button</button>
+                <button class="btn btn-outline btn-lg">Outline Button</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Content -->
+    <section class="test-section">
+        <div class="container">
+            <h2 class="text-center mb-xl">Component Showcase</h2>
+            
+            <div class="demo-grid">
+                <!-- Typography Demo -->
+                <div class="demo-card">
+                    <h3>Typography</h3>
+                    <h1>Heading 1</h1>
+                    <h2>Heading 2</h2>
+                    <h3>Heading 3</h3>
+                    <p>This is a paragraph with <a href="#">a link</a> and some regular text.</p>
+                    <p class="text-secondary">Secondary text color</p>
+                    <p class="text-muted">Muted text color</p>
+                </div>
+
+                <!-- Buttons Demo -->
+                <div class="demo-card">
+                    <h3>Buttons</h3>
+                    <div class="flex flex-col gap-md">
+                        <button class="btn btn-primary">Primary</button>
+                        <button class="btn btn-secondary">Secondary</button>
+                        <button class="btn btn-outline">Outline</button>
+                        <button class="btn btn-ghost">Ghost</button>
+                        <div class="flex gap-sm">
+                            <button class="btn btn-primary btn-sm">Small</button>
+                            <button class="btn btn-primary">Default</button>
+                            <button class="btn btn-primary btn-lg">Large</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forms Demo -->
+                <div class="demo-card">
+                    <h3>Form Elements</h3>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea class="form-control" rows="3" placeholder="Your message"></textarea>
+                    </div>
+                    <button class="btn btn-primary">Submit</button>
+                </div>
+
+                <!-- Color Swatches -->
+                <div class="demo-card">
+                    <h3>Color Palette</h3>
+                    <div class="swatch-primary color-swatch">Primary</div>
+                    <div class="swatch-secondary color-swatch">Secondary</div>
+                    <div class="swatch-tertiary color-swatch">Tertiary</div>
+                    <div class="swatch-success color-swatch">Success</div>
+                    <div class="swatch-warning color-swatch">Warning</div>
+                    <div class="swatch-error color-swatch">Error</div>
+                </div>
+
+                <!-- Shadows Demo -->
+                <div class="demo-card">
+                    <h3>Shadow Levels</h3>
+                    <div class="flex flex-col gap-md">
+                        <div class="shadow-sm bg-card rounded p-md">Small Shadow</div>
+                        <div class="shadow bg-card rounded p-md">Default Shadow</div>
+                        <div class="shadow-lg bg-card rounded p-md">Large Shadow</div>
+                        <div class="shadow-xl bg-card rounded p-md">Extra Large Shadow</div>
+                    </div>
+                </div>
+
+                <!-- Grid Demo -->
+                <div class="demo-card">
+                    <h3>Grid System</h3>
+                    <div class="grid grid-cols-2 gap-sm mb-md">
+                        <div class="bg-secondary rounded p-sm text-center">Col 1</div>
+                        <div class="bg-secondary rounded p-sm text-center">Col 2</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-sm">
+                        <div class="bg-secondary rounded p-sm text-center">1</div>
+                        <div class="bg-secondary rounded p-sm text-center">2</div>
+                        <div class="bg-secondary rounded p-sm text-center">3</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <h3>FoodFusion Theme System</h3>
+            <p>Jevelin-inspired design with dark/light mode toggle</p>
+            <div class="social-links justify-center mt-lg">
+                <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+        <div class="footer-bottom mt-xl">
+            <p>&copy; 2024 FoodFusion. Theme System Test Page.</p>
+        </div>
+    </footer>
+
+    <!-- Theme System JavaScript -->
+    <script src="assets/js/theme.js"></script>
+    
+    <script>
+        // Add some interactive demos
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animate cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all demo cards
+            document.querySelectorAll('.demo-card').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = `opacity 0.6s ease ${index * 0.1}s, transform 0.6s ease ${index * 0.1}s`;
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

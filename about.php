@@ -4,99 +4,48 @@ require_once 'includes/db_connect.php';
 
 $user = getCurrentUser();
 $user_logged_in = isLoggedIn();
+
+// Set page-specific variables
+$pageTitle = 'About Us - FoodFusion';
+$pageDescription = 'Learn about FoodFusion\'s mission to bring culinary enthusiasts together and discover our story, team, and values.';
+
+// Include universal head
+require_once 'includes/head.php';
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - FoodFusion</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel=stylesheet href="assets/css/header.css">
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
-            --transition: all 0.3s ease;
-        }
+        /* Page-specific styles using theme system */
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
-            line-height: 1.6;
-        }
-
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--primary-text);
-            border: 2px solid var(--divider-color);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        /* Page Content */
+        /* Page Header */
         .page-header {
-            padding: 150px 0 80px;
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            padding: 120px 0 80px;
+            background: var(--gradient-bg);
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-hero);
+            opacity: 0.5;
         }
 
         .page-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--spacing-lg);
+            position: relative;
+            z-index: 2;
         }
 
         .page-header h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 3rem;
+            font-family: var(--font-heading);
+            font-size: clamp(2.5rem, 5vw, 3rem);
             font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-color) 100%);
+            margin-bottom: var(--spacing-lg);
+            background: var(--gradient-primary);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -745,5 +694,7 @@ $user_logged_in = isLoggedIn();
             }
         });
     </script>
-</body>
-</html>
+<?php
+// Include universal footer
+require_once 'includes/footer.php';
+?>

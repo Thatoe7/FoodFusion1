@@ -38,21 +38,64 @@ function total_minutes($prep, $cook) {
 
 // Fetch dynamic content
 try {
-    // Featured recipes (latest)
+    // Featured recipes using the normalized schema with Recipe_Summary view
     $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
-        ORDER BY created_at DESC
+        SELECT 
+            recipe_id, 
+            title, 
+            description, 
+            image_url, 
+            cuisine_name as cuisine_type, 
+            dietary_name as dietary_type, 
+            difficulty, 
+            servings, 
+            prep_time, 
+            cook_time, 
+            total_time,
+            average_rating,
+            rating_count,
+            created_at
+        FROM Recipe_Summary
+        WHERE is_featured = TRUE OR recipe_id IN (
+            SELECT recipe_id FROM Recipe_Summary ORDER BY created_at DESC LIMIT 6
+        )
+        ORDER BY is_featured DESC, created_at DESC
         LIMIT 6
     ");
     $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // If no featured recipes, get latest recipes
+    if (empty($featuredRecipes)) {
+        $stmt = $pdo->query("
+            SELECT 
+                r.recipe_id, 
+                r.title, 
+                r.description, 
+                r.image_url, 
+                COALESCE(ct.cuisine_name, 'International') as cuisine_type, 
+                COALESCE(dt.dietary_name, 'Regular') as dietary_type, 
+                r.difficulty, 
+                r.servings, 
+                r.prep_time, 
+                r.cook_time, 
+                r.total_time,
+                r.created_at
+            FROM Recipes r
+            LEFT JOIN Cuisine_Types ct ON r.cuisine_id = ct.cuisine_id
+            LEFT JOIN Dietary_Types dt ON r.dietary_id = dt.dietary_id
+            WHERE r.is_published = TRUE
+            ORDER BY r.created_at DESC
+            LIMIT 6
+        ");
+        $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     // Upcoming events
     $stmt = $pdo->prepare("
-        SELECT event_id, title, description, event_date, image_url
+        SELECT event_id, title, description, event_date, start_time, end_time, location, image_url, max_participants, current_participants
         FROM Events
-        WHERE event_date >= CURDATE()
-        ORDER BY event_date ASC
+        WHERE event_date >= CURDATE() AND is_active = TRUE
+        ORDER BY event_date ASC, start_time ASC
         LIMIT 6
     ");
     $stmt->execute();
@@ -60,12 +103,13 @@ try {
 
     // Community highlights (latest with comments count)
     $stmt = $pdo->query("
-        SELECT p.post_id, p.title, p.content, p.created_at,
-               u.first_name, u.last_name,
+        SELECT p.post_id, p.title, p.content, p.created_at, p.view_count,
+               u.first_name, u.last_name, u.username,
                COUNT(c.comment_id) AS comments_count
         FROM Community_Posts p
         JOIN Users u ON u.user_id = p.user_id
-        LEFT JOIN Comments c ON c.post_id = p.post_id
+        LEFT JOIN Comments c ON c.post_id = p.post_id AND c.is_approved = TRUE
+        WHERE p.is_published = TRUE AND u.is_active = TRUE
         GROUP BY p.post_id
         ORDER BY p.created_at DESC
         LIMIT 6
@@ -74,604 +118,33 @@ try {
 
     // Stats for fun counters
     $stats = [];
-    foreach (['Users','Recipes','Community_Posts','Comments'] as $tbl) {
-        $stats[$tbl] = (int)$pdo->query("SELECT COUNT(*) FROM {$tbl}")->fetchColumn();
-    }
+    $stats['Users'] = (int)$pdo->query("SELECT COUNT(*) FROM Users WHERE is_active = TRUE")->fetchColumn();
+    $stats['Recipes'] = (int)$pdo->query("SELECT COUNT(*) FROM Recipes WHERE is_published = TRUE")->fetchColumn();
+    $stats['Community_Posts'] = (int)$pdo->query("SELECT COUNT(*) FROM Community_Posts WHERE is_published = TRUE")->fetchColumn();
+    $stats['Comments'] = (int)$pdo->query("SELECT COUNT(*) FROM Comments WHERE is_approved = TRUE")->fetchColumn();
+
 } catch (Exception $e) {
-    // In production, log this
+    // Log the error for debugging
+    error_log("Database query error in index.php: " . $e->getMessage());
+    
+    // Fallback values
     $featuredRecipes = $featuredRecipes ?? [];
     $events = $events ?? [];
     $communityPosts = $communityPosts ?? [];
     $stats = $stats ?? ['Users'=>0,'Recipes'=>0,'Community_Posts'=>0,'Comments'=>0];
 }
 
+// Set page-specific variables
+$pageTitle = 'FoodFusion - Discover Culinary Excellence';
+$pageDescription = 'Join our vibrant community of food enthusiasts, share recipes, and explore culinary traditions from around the world.';
+$additionalCSS = ['assets/css/index.css'];
+
 // For JS to know login state (do not expose sensitive info)
 $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
+
+// Include universal head
+require_once 'includes/head.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodFusion - Discover Culinary Excellence</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <!-- Font Awesome Free 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/header.css">
-    <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --secondary-bg: #000000ff;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff; 
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: var(--primary-bg); color: var(--primary-text); line-height: 1.6; }
-
-
-        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; text-decoration: none; transition: var(--transition); cursor: pointer; display: inline-block; text-align: center; }
-        .btn-primary { background: var(--accent-color); color: white; }
-        .btn-primary:hover { background: var(--hover-color); transform: translateY(-2px); }
-        .btn-outline { background: transparent; color: var(--primary-text); border: 2px solid var(--primary-text); }
-        .btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); }
-
-        /* Alerts */
-        .welcome-alert { background: linear-gradient(135deg, var(--success-color), #48BB78); color: white; padding: 1rem; text-align: center; position: fixed; top: 80px; left: 50%; transform: translateX(-50%); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 1002; max-width: 500px; width: 90%; }
-        .welcome-alert .close-btn { position: absolute; top: 0.5rem; right: 0.75rem; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.8; }
-
-        /* Hero */
-        .hero { padding: 150px 0 40px; text-align: center;  
-                background: 
-                linear-gradient(135deg, rgba(92, 92, 92, 0.8) 0%, rgba(224, 238, 252, 0.8) 100%),
-                url('images/carbonara.jpg') no-repeat center center;
-                background-size: cover; 
-                background-attachment: fixed;
-                background-blend-mode: overlay; 
-                background-color: rgba(255, 255, 255, 0.6);
-            }
-        .hero-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-        .hero h1 { font-family: 'Poppins', sans-serif; font-size: 3.2rem; font-weight: 700; margin-bottom: 1rem; }
-        .hero p { font-size: 1.1rem; color: var(--secondary-text); margin-bottom: 1.5rem; max-width: 700px; margin-left: auto; margin-right: auto; }
-        .hero-cta { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
-
-        /* Search + suggestions */
-        .search-container { max-width: 540px; margin: 0 auto; position: relative; }
-        .search-bar { width: 100%; padding: 1rem 1.5rem 1rem 3rem; border: 2px solid var(--divider-color); border-radius: 50px; font-size: 1rem; transition: var(--transition); }
-        .search-bar:focus { outline: none; border-color: var(--accent-color); }
-        .search-icon { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--secondary-text); }
-        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--divider-color); border-radius: 12px; margin-top: 8px; box-shadow: 0 8px 30px var(--card-shadow); display: none; overflow: hidden; z-index: 1100; }
-        .suggestion-item { padding: 0.75rem 1rem; cursor: pointer; }
-        .suggestion-item:hover, .suggestion-item.active { background: #f8f9fa; }
-
-        /* Sections */
-        .section-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-        .section-header { text-align: center; margin: 3rem 0 2rem; }
-        .section-header h2 { font-family: 'Poppins', sans-serif; font-size: 2.1rem; font-weight: 600; margin-bottom: 0.5rem; }
-        .section-header p { color: var(--secondary-text); }
-
-        /* Recipe grid */
-        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .recipe-card { background: white; border-radius: 16px; box-shadow: 0 8px 30px var(--card-shadow); overflow: hidden; transition: var(--transition); cursor: pointer; display: flex; flex-direction: column; }
-        .recipe-card:hover { transform: translateY(-6px); }
-        .recipe-image { width: 100%; height: 200px; background: linear-gradient(45deg, var(--accent-color), var(--hover-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; position: relative; }
-        .recipe-content { padding: 1rem 1.25rem 1.25rem; flex: 1; display: flex; flex-direction: column; }
-        .recipe-title { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
-        .recipe-description { color: var(--secondary-text); font-size: 0.95rem; margin-bottom: 0.75rem; }
-        .recipe-tags { display: flex; gap: 0.5rem; margin-top: auto; flex-wrap: wrap; }
-        .tag { background: #f8f9fa; color: var(--secondary-text); padding: 0.25rem 0.6rem; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
-        .tag.difficulty { background: var(--accent-color); color: white; }
-        .call-to-action-card {
-            background-color: #f8f9fa; /* A subtle background color */
-            border: 2px dashed var(--divider-color); /* A dashed border to stand out */
-            display: flex; /* Flexbox is still good here */
-            align-items: center; /* Center vertically */
-            justify-content: center; /* Center horizontally */
-            text-decoration: none; /* Remove underline from a link */
-        }
-
-        .call-to-action-card:hover {
-            border-color: var(--accent-color); /* Change border color on hover */
-            transform: translateY(-6px); /* Consistent hover effect */
-            box-shadow: 0 8px 30px var(--card-shadow); /* Consistent box shadow on hover */
-        }
-        /* Events Showcase - Modern Design */
-        .events-showcase {
-            padding: 100px 0;
-            background: #ffffff;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .events-showcase::before {
-            content: '';
-            position: absolute;
-            top: -200px;
-            right: -200px;
-            width: 400px;
-            height: 400px;
-            background: radial-gradient(circle, rgba(255,112,67,0.03) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .events-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 2rem;
-        }
-
-        .events-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 3.5rem;
-        }
-
-        .header-content h2 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--primary-text);
-            margin-bottom: 0.5rem;
-            letter-spacing: -0.02em;
-        }
-
-        .header-content p {
-            color: var(--secondary-text);
-            font-size: 1.1rem;
-        }
-
-        .view-all-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 12px 24px;
-            background: transparent;
-            border: 2px solid var(--primary-text);
-            border-radius: 50px;
-            color: var(--primary-text);
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .view-all-btn:hover {
-            background: var(--primary-text);
-            color: white;
-            transform: translateX(-4px);
-        }
-
-        .view-all-btn i {
-            transition: transform 0.3s ease;
-        }
-
-        .view-all-btn:hover i {
-            transform: translateX(4px);
-        }
-
-        /* Carousel Container */
-        .events-carousel-container {
-            position: relative;
-        }
-
-        .carousel-viewport {
-            overflow: hidden;
-            border-radius: 20px;
-            position: relative;
-        }
-
-        .carousel-track {
-            display: flex;
-            transition: transform 1s cubic-bezier(0.23, 0.1235, 0.32, 1);
-            gap: 24px;
-            padding: 4px;
-        }
-
-        .event-card-wrapper {
-            flex: 0 0 calc(33.333% - 16px);
-            min-width: 0;
-        }
-
-        /* Event Card Design */
-        .event-card {
-            background: white;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            border: 1px solid rgba(0, 0, 0, 0.06);
-        }
-
-        .event-card:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
-            border-color: var(--accent-color);
-        }
-
-        /* Card Visual Section */
-        .card-visual {
-            position: relative;
-            height: 220px;
-            overflow: hidden;
-            background: #f8f9fa;
-        }
-
-        .event-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.6s ease;
-        }
-
-        .event-card:hover .event-image {
-            transform: scale(1.1);
-        }
-
-        .event-pattern {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-        }
-
-        .pattern-overlay {
-            position: absolute;
-            inset: 0;
-            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-            opacity: 0.3;
-        }
-
-        .event-icon {
-            font-size: 3rem;
-            color: rgba(255, 255, 255, 0.9);
-            z-index: 1;
-            position: relative;
-        }
-
-        /* Date Float Badge */
-        .date-float {
-            position: absolute;
-            top: 16px;
-            left: 16px;
-            background: white;
-            border-radius: 12px;
-            padding: 8px 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            text-align: center;
-            min-width: 60px;
-        }
-
-        .date-month {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--accent-color);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .date-day {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary-text);
-            line-height: 1;
-        }
-
-        /* Category Badge */
-        .event-category {
-            position: absolute;
-            top: 16px;
-            right: 16px;
-            background: var(--accent-color);
-            color: white;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        /* Card Content */
-        .card-content {
-            padding: 24px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .content-main {
-            flex: 1;
-        }
-
-        .event-name {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--primary-text);
-            margin-bottom: 10px;
-            line-height: 1.3;
-        }
-
-        .event-desc {
-            color: var(--secondary-text);
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
-
-        /* Event Details */
-        .event-details {
-            display: flex;
-            gap: 20px;
-            padding: 16px 0;
-            border-top: 1px solid var(--divider-color);
-            border-bottom: 1px solid var(--divider-color);
-            margin-bottom: 20px;
-        }
-
-        .detail-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--secondary-text);
-            font-size: 0.9rem;
-        }
-
-        .detail-item i {
-            color: var(--accent-color);
-            font-size: 0.9rem;
-        }
-
-        /* Card Footer */
-        .card-footer {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: auto;
-        }
-
-        .spots-indicator {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            background: #fef5f1;
-            border-radius: 20px;
-            color: var(--accent-color);
-            font-size: 0.85rem;
-            font-weight: 600;
-        }
-
-        .spot-count {
-            font-weight: 700;
-        }
-
-        .register-btn {
-            padding: 10px 20px;
-            background: var(--primary-text);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .register-btn:hover {
-            background: var(--accent-color);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(255, 112, 67, 0.3);
-        }
-
-        /* Navigation Buttons */
-        .nav-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 48px;
-            height: 48px;
-            background: white;
-            border: 2px solid var(--divider-color);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            z-index: 10;
-            color: var(--primary-text);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .nav-btn:hover:not(.disabled) {
-            background: var(--primary-text);
-            color: white;
-            border-color: var(--primary-text);
-            transform: translateY(-50%) scale(1.1);
-        }
-
-        .nav-btn.disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .nav-prev {
-            left: -24px;
-        }
-
-        .nav-next {
-            right: -24px;
-        }
-
-        /* Progress Bar */
-        .carousel-progress {
-            margin-top: 32px;
-            height: 4px;
-            background: var(--divider-color);
-            border-radius: 2px;
-            overflow: hidden;
-        }
-
-        .progress-bar {
-            height: 100%;
-            background: var(--accent-color);
-            border-radius: 2px;
-            transition: width 0.6s cubic-bezier(0.23, 1, 0.32, 1);
-            width: 33.333%;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 80px 20px;
-            background: #f8f9fa;
-            border-radius: 20px;
-            border: 2px dashed var(--divider-color);
-        }
-
-        .empty-icon {
-            font-size: 4rem;
-            color: var(--divider-color);
-            margin-bottom: 24px;
-        }
-
-        .empty-state h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.5rem;
-            color: var(--primary-text);
-            margin-bottom: 8px;
-        }
-
-        .empty-state p {
-            color: var(--secondary-text);
-            margin-bottom: 24px;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1200px) {
-            .event-card-wrapper {
-                flex: 0 0 calc(50% - 12px);
-            }
-            
-            .progress-bar {
-                width: 50%;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .events-showcase {
-                padding: 60px 0;
-            }
-            
-            .events-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 20px;
-            }
-            
-            .header-content h2 {
-                font-size: 2rem;
-            }
-            
-            .event-card-wrapper {
-                flex: 0 0 100%;
-            }
-            
-            .progress-bar {
-                width: 100%;
-            }
-            
-            .nav-prev {
-                left: 10px;
-            }
-            
-            .nav-next {
-                right: 10px;
-            }
-            
-            .card-visual {
-                height: 180px;
-            }
-            
-            .event-name {
-                font-size: 1.15rem;
-            }
-            
-            .event-details {
-                flex-direction: column;
-                gap: 10px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .events-container {
-                padding: 0 1rem;
-            }
-            
-            .card-footer {
-                flex-direction: column;
-                gap: 12px;
-            }
-            
-            .register-btn {
-                width: 100%;
-            }
-        }
-        /* Community */
-        .community-section { padding: 60px 0; }
-        .community-list { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-        .post-card { background: white; border: 1px solid var(--divider-color); border-radius: 12px; padding: 1rem; transition: var(--transition); }
-        .post-card:hover { box-shadow: 0 8px 30px var(--card-shadow); }
-        .post-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
-        .post-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-color); color: white; display:flex; align-items:center; justify-content:center; font-weight: 600; }
-
-        /* Stats */
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-top: 20px; }
-        .stat { background: white; border: 1px solid var(--divider-color); border-radius: 12px; padding: 1rem; text-align: center; }
-        .stat .num { font-size: 1.4rem; font-weight: 700; }
-        .stat .label { color: var(--secondary-text); font-size: 0.9rem; }
-
-        /* Footer */
-        .footer { background: var(--primary-text); color: white; padding: 3rem 0 2rem; margin-top: 40px; }
-        .footer-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
-        .footer-links { list-style: none; }
-        .footer-links a { color: #ccc; text-decoration: none; }
-        .footer-links a:hover { color: var(--accent-color); }
-        .social-links { display: flex; gap: 1rem; margin-top: 1rem; }
-        .social-link { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-color); color: white; display:flex; align-items:center; justify-content:center; text-decoration: none; }
-        .footer-bottom { border-top: 1px solid #333; margin-top: 2rem; padding-top: 2rem; text-align: center; color: #ccc; }
-
-        /* Cookie banner */
-        .cookie-banner { position: fixed; bottom: 0; left: 0; right: 0; background: var(--primary-text); color: white; padding: 1rem 2rem; z-index: 1001; display: none; }
-        .cookie-content { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-
-        /* Modal (join) */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; justify-content: center; align-items: center; }
-        .modal-content { background: white; padding: 2rem; border-radius: 16px; max-width: 400px; width: 90%; text-align: center; position: relative; }
-        .modal-close { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--secondary-text); }
-
-        @media (max-width: 768px) {
-            .nav-menu { display: none; }
-            .hero h1 { font-size: 2.4rem; }
-            .recipe-grid { grid-template-columns: 1fr; }
-            .events-grid { grid-template-columns: 1fr; }
-            .cookie-content { flex-direction: column; text-align: center; }
-            .footer-container { grid-template-columns: 1fr; text-align: center; }
-        }
-    </style>
-</head>
-<body>
 <?php if ($show_welcome && $user_logged_in): ?>
     <div class="welcome-alert" id="welcome-alert" role="alert" aria-live="polite">
         <button class="close-btn" onclick="document.getElementById('welcome-alert').remove()" aria-label="Close welcome alert">&times;</button>
@@ -745,15 +218,33 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             ?>
             <article class="recipe-card" onclick="location.href='recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
                 <div class="recipe-image">
-                    <img src="<?php echo h($img); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                    <?php if (!empty($r['image_url']) && file_exists($r['image_url'])): ?>
+                        <img src="<?php echo h($r['image_url']); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                    <?php else: ?>
+                        <div style="width:100%;height:100%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:white;font-size:2.5rem;">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <!-- Rating Badge -->
+                    <?php if (isset($r['average_rating']) && $r['average_rating'] > 0): ?>
+                        <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.8);color:white;padding:4px 8px;border-radius:12px;font-size:0.75rem;display:flex;align-items:center;gap:4px;">
+                            <i class="fas fa-star" style="color:#fbbf24;"></i>
+                            <?php echo number_format($r['average_rating'], 1); ?>
+                            <?php if (isset($r['rating_count'])): ?>
+                                <span style="opacity:0.8;">(<?php echo $r['rating_count']; ?>)</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="recipe-content">
                     <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
-                    <p class="recipe-description"><?php echo h(excerpt($r['description'],50)); ?></p>
+                    <p class="recipe-description"><?php echo h(excerpt($r['description'], 80)); ?></p>
                     <div class="recipe-tags">
                         <?php if (!empty($r['cuisine_type'])): ?><span class="tag"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
-                        <?php if ($minutes): ?><span class="tag"><?php echo $minutes; ?> mins</span><?php endif; ?>
+                        <?php if ($minutes): ?><span class="tag"><i class="far fa-clock"></i> <?php echo $minutes; ?> mins</span><?php endif; ?>
                         <?php if (!empty($r['difficulty'])): ?><span class="tag difficulty"><?php echo h($r['difficulty']); ?></span><?php endif; ?>
+                        <?php if (isset($r['servings']) && $r['servings']): ?><span class="tag"><i class="fas fa-users"></i> <?php echo $r['servings']; ?> servings</span><?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -847,18 +338,28 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
                                     </div>
                                     <div class="detail-item">
                                         <i class="far fa-clock"></i>
-                                        <span><?php echo h($time ?: '10:00 AM'); ?></span>
+                                        <span><?php echo h($e['start_time'] ? date('g:i A', strtotime($e['start_time'])) : '10:00 AM'); ?></span>
                                     </div>
+                                    <?php if (!empty($e['location'])): ?>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span><?php echo h($e['location']); ?></span>
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                                 
                                 <div class="card-footer">
                                     <div class="event-spots">
                                         <div class="spots-indicator">
-                                            <span class="spot-count">12</span> spots left
+                                            <?php 
+                                            $spotsLeft = ($e['max_participants'] ?? 20) - ($e['current_participants'] ?? 0);
+                                            $spotsLeft = max(0, $spotsLeft);
+                                            ?>
+                                            <span class="spot-count"><?php echo $spotsLeft; ?></span> spots left
                                         </div>
                                     </div>
-                                    <button class="register-btn" onclick="location.href='event.php?id=<?php echo (int)$e['event_id']; ?>'">
-                                        Register Now
+                                    <button class="register-btn" onclick="location.href='event-detail.php?id=<?php echo (int)$e['event_id']; ?>'" <?php echo $spotsLeft <= 0 ? 'disabled' : ''; ?>>
+                                        <?php echo $spotsLeft <= 0 ? 'Sold Out' : 'Register Now'; ?>
                                     </button>
                                 </div>
                             </div>
@@ -912,16 +413,26 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             <?php else: foreach ($communityPosts as $p): 
                 $initial = strtoupper(substr($p['first_name'], 0, 1));
                 ?>
-                <article class="post-card">
+                <article class="post-card" onclick="location.href='community-post.php?id=<?php echo (int)$p['post_id']; ?>'" style="cursor:pointer;">
                     <div class="post-header">
                         <div class="post-avatar" aria-hidden="true"><?php echo h($initial); ?></div>
-                        <div>
+                        <div style="flex:1;">
                             <div style="font-weight:600;"><?php echo h($p['first_name'] . ' ' . $p['last_name']); ?></div>
-                            <div class="post-time" style="color:var(--secondary-text); font-size:0.9rem;"><?php echo h(time_ago($p['created_at'])); ?> • <?php echo (int)$p['comments_count']; ?> comments</div>
+                            <div class="post-time" style="color:var(--secondary-text); font-size:0.875rem;">
+                                <?php echo h(time_ago($p['created_at'])); ?>
+                                <?php if (isset($p['view_count']) && $p['view_count'] > 0): ?>
+                                    • <?php echo number_format($p['view_count']); ?> views
+                                <?php endif; ?>
+                                • <?php echo (int)$p['comments_count']; ?> comments
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:var(--spacing-sm);color:var(--muted-text);">
+                            <i class="fas fa-comment" style="font-size:0.875rem;"></i>
+                            <span style="font-size:0.875rem;"><?php echo (int)$p['comments_count']; ?></span>
                         </div>
                     </div>
-                    <h3 class="post-title" style="font-size:1.05rem; margin-bottom:0.35rem;"><?php echo h($p['title']); ?></h3>
-                    <p class="post-excerpt" style="color:var(--secondary-text);"><?php echo h(excerpt($p['content'])); ?></p>
+                    <h3 class="post-title" style="font-size:1.125rem; margin-bottom:var(--spacing-sm); line-height:1.4;"><?php echo h($p['title']); ?></h3>
+                    <p class="post-excerpt" style="color:var(--secondary-text); line-height:1.6;"><?php echo h(excerpt($p['content'], 120)); ?></p>
                 </article>
             <?php endforeach; endif; ?>
         </div>
@@ -931,202 +442,96 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     </div>
 </section>
 
-<!-- Footer -->
-<footer class="footer">
-    <div class="footer-container">
-        <div>
-            <h3>FoodFusion</h3>
-            <p>Bringing culinary enthusiasts together to share, learn, and celebrate the art of cooking.</p>
-            <div class="social-links">
-                <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-                <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-            </div>
-        </div>
-        <div>
-            <h3>Quick Links</h3>
-            <ul class="footer-links">
-                <li><a href="recipes.php">Recipe Collection</a></li>
-                <li><a href="community.php">Community Cookbook</a></li>
-                <li><a href="resources.php">Culinary Resources</a></li>
-                <li><a href="about.php">About Us</a></li>
-            </ul>
-        </div>
-        <div>
-            <h3>Support</h3>
-            <ul class="footer-links">
-                <li><a href="contact.php">Contact Us</a></li>
-                <li><a href="privacy.php">Privacy Policy</a></li>
-                <li><a href="cookies.php">Cookie Policy</a></li>
-                <li><a href="#">FAQ</a></li>
-            </ul>
-        </div>
-        <div>
-            <h3>Newsletter</h3>
-            <p>Subscribe to get the latest recipes and cooking tips delivered to your inbox.</p>
-            <div style="margin-top: 1rem;">
-                <button class="btn btn-primary" onclick="openSignupModal()">Subscribe Now</button>
-            </div>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        <p>&copy; <?php echo date('Y'); ?> FoodFusion. All rights reserved. Made with <i class="fas fa-heart" style="color: var(--accent-color);" aria-hidden="true"></i> for food lovers.</p>
-    </div>
-</footer>
-
-<!-- Cookie Banner -->
-<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie consent">
-    <div class="cookie-content">
-        <p>We use cookies to enhance your experience. By continuing, you consent to our use of cookies.</p>
-        <div>
-            <a href="cookies.php" class="btn btn-outline">Learn More</a>
-            <button class="btn btn-primary" onclick="acceptCookies()">Accept All</button>
-        </div>
-    </div>
-</div>
-
-<!-- Signup Modal -->
-<div class="modal" id="signup-modal" role="dialog" aria-modal="true" aria-labelledby="signup-title">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeSignupModal()" aria-label="Close">&times;</button>
-        <h2 id="signup-title">Join FoodFusion</h2>
-        <p>Ready to share your culinary adventures? Join our community of passionate food lovers!</p>
-        <div style="display:flex;gap:1rem;justify-content:center;">
-            <a href="auth/register.php" class="btn btn-primary">Sign Up Now</a>
-            <button class="btn btn-outline" onclick="closeSignupModal()">Maybe Later</button>
-        </div>
-    </div>
-</div>
-
-<script>
+<?php
+// Set page-specific JavaScript
+$inlineJS = '
     // Login state to avoid nagging guests repeatedly
-    const userLoggedIn = <?php echo $isLoggedInFlag; ?>;
-
-    // Cookie banner
-    document.addEventListener('DOMContentLoaded', () => {
-        if (!localStorage.getItem('cookiesAccepted')) {
-            document.getElementById('cookie-banner').style.display = 'block';
-        }
-    });
-    function acceptCookies() {
-        localStorage.setItem('cookiesAccepted', 'true');
-        document.getElementById('cookie-banner').style.display = 'none';
-    }
-
-    // Profile dropdown
-    function toggleProfileDropdown() {
-        const dd = document.getElementById('profile-dropdown');
-        const expanded = dd.classList.toggle('show');
-        document.querySelector('.profile-button').setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    }
-    window.addEventListener('click', (e) => {
-        if (!e.target.closest('.profile-dropdown')) {
-            const dd = document.getElementById('profile-dropdown');
-            dd && dd.classList.remove('show');
-        }
-    });
-
-    // Signup modal
-    function openSignupModal() { document.getElementById('signup-modal').style.display = 'flex'; }
-    function closeSignupModal() { document.getElementById('signup-modal').style.display = 'none'; }
-    // Auto show once for guests after 20s
-    setTimeout(() => {
-        if (!userLoggedIn && !localStorage.getItem('signupModalShown')) {
-            openSignupModal();
-            localStorage.setItem('signupModalShown', 'true');
-        }
-    }, 20000);
+    const userLoggedIn = ' . $isLoggedInFlag . ';
 
     // Search: enter-to-search
-    const searchBar = document.getElementById('search-bar');
-    searchBar.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            const q = searchBar.value.trim();
-            if (q) window.location.href = 'recipes.php?search=' + encodeURIComponent(q);
-        }
-    });
+    const searchBar = document.getElementById("search-bar");
+    if (searchBar) {
+        searchBar.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                const q = searchBar.value.trim();
+                if (q) window.location.href = "recipes.php?search=" + encodeURIComponent(q);
+            }
+        });
 
-    // Search: typeahead suggestions (lightweight)
-    const suggestionsBox = document.getElementById('suggestions');
-    let activeIndex = -1;
-    let items = [];
+        // Search: typeahead suggestions
+        const suggestionsBox = document.getElementById("suggestions");
+        let activeIndex = -1;
+        let items = [];
 
-    function showSuggestions(list) {
-        if (!list.length) {
-            suggestionsBox.style.display = 'none';
-            return;
+        function showSuggestions(list) {
+            if (!list.length) {
+                suggestionsBox.style.display = "none";
+                return;
+            }
+            items = list;
+            suggestionsBox.innerHTML = list.map((s, i) =>
+                `<div class="suggestion-item" role="option" data-index="${i}" data-id="${s.id}">${s.title}</div>`
+            ).join("");
+            suggestionsBox.style.display = "block";
         }
-        items = list;
-        suggestionsBox.innerHTML = list.map((s, i) =>
-            `<div class="suggestion-item" role="option" data-index="${i}" data-id="${s.id}">${s.title}</div>`
-        ).join('');
-        suggestionsBox.style.display = 'block';
+
+        function fetchSuggestions(q) {
+            if (q.length < 2) { 
+                suggestionsBox.style.display = "none"; 
+                return; 
+            }
+            fetch("api/search_suggestions.php?q=" + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => showSuggestions(data))
+                .catch(() => suggestionsBox.style.display = "none");
+        }
+
+        let debounceTimer;
+        searchBar.addEventListener("input", (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchSuggestions(e.target.value.trim()), 200);
+        });
+
+        suggestionsBox.addEventListener("click", (e) => {
+            const item = e.target.closest(".suggestion-item");
+            if (!item) return;
+            const id = item.getAttribute("data-id");
+            if (id) window.location.href = "recipe-detail.php?id=" + id;
+        });
+
+        searchBar.addEventListener("keydown", (e) => {
+            const children = [...suggestionsBox.querySelectorAll(".suggestion-item")];
+            if (!children.length) return;
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                activeIndex = (activeIndex + 1) % children.length;
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                activeIndex = (activeIndex - 1 + children.length) % children.length;
+            } else if (e.key === "Enter" && activeIndex >= 0) {
+                e.preventDefault();
+                children[activeIndex].click();
+                return;
+            } else {
+                return;
+            }
+            children.forEach(el => el.classList.remove("active"));
+            children[activeIndex].classList.add("active");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".search-container")) {
+                suggestionsBox.style.display = "none";
+            }
+        });
     }
+';
 
-    function fetchSuggestions(q) {
-        if (q.length < 2) { suggestionsBox.style.display = 'none'; return; }
-        fetch('api/search_suggestions.php?q=' + encodeURIComponent(q))
-            .then(r => r.json())
-            .then(data => showSuggestions(data))
-            .catch(() => suggestionsBox.style.display = 'none');
-    }
-
-    let debounceTimer;
-    searchBar.addEventListener('input', (e) => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => fetchSuggestions(e.target.value.trim()), 200);
-    });
-
-    suggestionsBox.addEventListener('click', (e) => {
-        const item = e.target.closest('.suggestion-item');
-        if (!item) return;
-        const id = item.getAttribute('data-id');
-        if (id) window.location.href = 'recipe.php?id=' + id;
-    });
-
-    searchBar.addEventListener('keydown', (e) => {
-        const children = [...suggestionsBox.querySelectorAll('.suggestion-item')];
-        if (!children.length) return;
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            activeIndex = (activeIndex + 1) % children.length;
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            activeIndex = (activeIndex - 1 + children.length) % children.length;
-        } else if (e.key === 'Enter' && activeIndex >= 0) {
-            e.preventDefault();
-            children[activeIndex].click();
-            return;
-        } else {
-            return;
-        }
-        children.forEach(el => el.classList.remove('active'));
-        children[activeIndex].classList.add('active');
-    });
-
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.search-container')) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    // Navbar scroll effect
-    window.addEventListener('scroll', () => {
-        const navbar = document.querySelector('.navbar');
-        if (window.scrollY > 100) {
-            navbar.style.background = 'rgba(255,255,255,0.95)';
-            navbar.style.backdropFilter = 'blur(10px)';
-        } else {
-            navbar.style.background = 'var(--primary-bg)';
-            navbar.style.backdropFilter = 'none';
-        }
-    });
-
-        // Modern Events Carousel Controller
-// Modern Events Carousel Controller - Simple & Reliable
-class EventsCarousel {
-    constructor() {
+// Add Events Carousel JavaScript to inline JS
+$inlineJS .= '
+    // Modern Events Carousel Controller - Simple & Reliable
+    class EventsCarousel {
+        constructor() {
         this.track = document.getElementById('events-track');
         this.viewport = document.getElementById('events-viewport');
         this.prevBtn = document.getElementById('nav-prev');
@@ -1393,9 +798,11 @@ class EventsCarousel {
 }
 
     // Initialize carousel when DOM is ready
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener("DOMContentLoaded", () => {
         new EventsCarousel();
     });
-</script>
-</body>
-</html>
+';
+
+// Include universal footer
+require_once 'includes/footer.php';
+?>
