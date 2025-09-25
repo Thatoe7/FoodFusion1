@@ -80,6 +80,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Theme System CSS -->
+    <link rel="stylesheet" href="assets/css/theme.css">
     <link rel="stylesheet" href="assets/css/header.css">
     
     <style>
@@ -751,5 +754,8 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
             badge.title = `Difficulty Level: ${badge.textContent.trim()}`;
         });
     </script>
+<!-- Theme System JavaScript -->
+<script src="assets/js/theme.js"></script>
+
 </body>
 </html>
