@@ -4,24 +4,14 @@ require_once 'includes/db_connect.php';
 
 $user = getCurrentUser();
 $user_logged_in = isLoggedIn();
-?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - FoodFusion</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
-    <!-- Theme System CSS -->
-    <link rel="stylesheet" href="assets/css/theme.css">
-    <link rel="stylesheet" href="assets/css/header.css">
+// Set page-specific variables
+$pageTitle = 'About Us - FoodFusion';
+$pageDescription = 'Learn about FoodFusion\'s mission to bring culinary enthusiasts together and discover our story, team, and values.';
+
+// Include universal head
+require_once 'includes/head.php';
+?>
     <style>
         /* Page-specific styles using theme system */
 
@@ -704,8 +694,7 @@ $user_logged_in = isLoggedIn();
             }
         });
     </script>
-<!-- Theme System JavaScript -->
-<script src="assets/js/theme.js"></script>
-
-</body>
-</html>
+<?php
+// Include universal footer
+require_once 'includes/footer.php';
+?>

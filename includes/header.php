@@ -1,8 +1,14 @@
 <?php 
-// Get the current page name
+// Get the current page name for active navigation
 $currentPage = basename($_SERVER['PHP_SELF']);
+
+// Ensure we have user session data
+if (!isset($user_logged_in)) {
+    $user_logged_in = false;
+    $user = null;
+}
 ?>
-  <!-- Navigation -->
+  <!-- Universal Navigation Header -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
             <a href="index.php" class="logo">FoodFusion</a>

@@ -21,69 +21,77 @@ $where_conditions = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_type LIKE ?)";
+    $where_conditions[] = "(rs.title LIKE ? OR rs.description LIKE ? OR rs.cuisine_name LIKE ?)";
     $search_term = "%$search%";
     $params = array_merge($params, [$search_term, $search_term, $search_term]);
 }
 
 if (!empty($cuisine_filter)) {
-    $where_conditions[] = "cuisine_type = ?";
+    $where_conditions[] = "rs.cuisine_name = ?";
     $params[] = $cuisine_filter;
 }
 
 if (!empty($dietary_filter)) {
-    $where_conditions[] = "dietary_type = ?";
+    $where_conditions[] = "rs.dietary_name = ?";
     $params[] = $dietary_filter;
 }
 
 if (!empty($difficulty_filter)) {
-    $where_conditions[] = "difficulty = ?";
+    $where_conditions[] = "rs.difficulty = ?";
     $params[] = $difficulty_filter;
 }
 
-// Valid sort options
-$valid_sorts = ['created_at', 'title', 'difficulty', 'prep_time'];
+// Valid sort options for Recipe_Summary view
+$valid_sorts = ['created_at', 'title', 'difficulty', 'prep_time', 'total_time', 'average_rating'];
 if (!in_array($sort_by, $valid_sorts)) {
     $sort_by = 'created_at';
 }
 
-// Build final query
-$base_query = "SELECT r.*, u.first_name, u.last_name 
-               FROM Recipes r 
-               LEFT JOIN Users u ON r.user_id = u.user_id";
+// Build final query using Recipe_Summary view
+$base_query = "SELECT 
+    rs.recipe_id,
+    rs.title,
+    rs.description,
+    rs.image_url,
+    rs.cuisine_name as cuisine_type,
+    rs.dietary_name as dietary_type,
+    rs.difficulty,
+    rs.servings,
+    rs.prep_time,
+    rs.cook_time,
+    rs.total_time,
+    rs.average_rating,
+    rs.rating_count,
+    rs.favorite_count,
+    rs.author_name,
+    rs.created_at
+FROM Recipe_Summary rs";
 
+// Add WHERE clause if needed
 if (!empty($where_conditions)) {
     $base_query .= " WHERE " . implode(" AND ", $where_conditions);
 }
 
-$base_query .= " ORDER BY r.$sort_by DESC";
+// Add ORDER BY
+$order_direction = ($sort_by === 'average_rating') ? 'DESC' : 'DESC';
+$base_query .= " ORDER BY rs.$sort_by $order_direction";
 
 // Execute query
 $stmt = $pdo->prepare($base_query);
 $stmt->execute($params);
 $recipes = $stmt->fetchAll();
 
-// Get unique values for filter dropdowns
-$cuisines = $pdo->query("SELECT DISTINCT cuisine_type FROM Recipes WHERE cuisine_type IS NOT NULL ORDER BY cuisine_type")->fetchAll();
-$dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE dietary_type IS NOT NULL ORDER BY dietary_type")->fetchAll();
-?>
+// Get unique values for filter dropdowns from lookup tables
+$cuisines = $pdo->query("SELECT cuisine_name FROM Cuisine_Types ORDER BY cuisine_name")->fetchAll();
+$dietary_types = $pdo->query("SELECT dietary_name FROM Dietary_Types ORDER BY dietary_name")->fetchAll();
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recipe Collection - FoodFusion</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    
-    <!-- Theme System CSS -->
-    <link rel="stylesheet" href="assets/css/theme.css">
-    <link rel="stylesheet" href="assets/css/header.css">
+// Set page-specific variables
+$pageTitle = 'Recipe Collection - FoodFusion';
+$pageDescription = 'Explore our extensive collection of recipes from around the world. Filter by cuisine, dietary preferences, and difficulty level.';
+
+// Include universal head
+require_once 'includes/head.php';
+?>
     
     <style>
         :root {
@@ -496,9 +504,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="cuisine" class="filter-select">
                             <option value="">All Cuisines</option>
                             <?php foreach ($cuisines as $cuisine): ?>
-                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_type']); ?>" 
-                                        <?php echo $cuisine_filter === $cuisine['cuisine_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($cuisine['cuisine_type']); ?>
+                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_name']); ?>" 
+                                        <?php echo $cuisine_filter === $cuisine['cuisine_name'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -506,9 +514,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="dietary" class="filter-select">
                             <option value="">All Dietary</option>
                             <?php foreach ($dietary_types as $dietary): ?>
-                                <option value="<?php echo htmlspecialchars($dietary['dietary_type']); ?>" 
-                                        <?php echo $dietary_filter === $dietary['dietary_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($dietary['dietary_type']); ?>
+                                <option value="<?php echo htmlspecialchars($dietary['dietary_name']); ?>" 
+                                        <?php echo $dietary_filter === $dietary['dietary_name'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($dietary['dietary_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -754,8 +762,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
             badge.title = `Difficulty Level: ${badge.textContent.trim()}`;
         });
     </script>
-<!-- Theme System JavaScript -->
-<script src="assets/js/theme.js"></script>
-
-</body>
-</html>
+<?php
+// Include universal footer
+require_once 'includes/footer.php';
+?>

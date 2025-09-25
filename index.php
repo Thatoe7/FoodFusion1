@@ -38,21 +38,64 @@ function total_minutes($prep, $cook) {
 
 // Fetch dynamic content
 try {
-    // Featured recipes (latest)
+    // Featured recipes using the normalized schema with Recipe_Summary view
     $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
-        ORDER BY created_at DESC
+        SELECT 
+            recipe_id, 
+            title, 
+            description, 
+            image_url, 
+            cuisine_name as cuisine_type, 
+            dietary_name as dietary_type, 
+            difficulty, 
+            servings, 
+            prep_time, 
+            cook_time, 
+            total_time,
+            average_rating,
+            rating_count,
+            created_at
+        FROM Recipe_Summary
+        WHERE is_featured = TRUE OR recipe_id IN (
+            SELECT recipe_id FROM Recipe_Summary ORDER BY created_at DESC LIMIT 6
+        )
+        ORDER BY is_featured DESC, created_at DESC
         LIMIT 6
     ");
     $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // If no featured recipes, get latest recipes
+    if (empty($featuredRecipes)) {
+        $stmt = $pdo->query("
+            SELECT 
+                r.recipe_id, 
+                r.title, 
+                r.description, 
+                r.image_url, 
+                COALESCE(ct.cuisine_name, 'International') as cuisine_type, 
+                COALESCE(dt.dietary_name, 'Regular') as dietary_type, 
+                r.difficulty, 
+                r.servings, 
+                r.prep_time, 
+                r.cook_time, 
+                r.total_time,
+                r.created_at
+            FROM Recipes r
+            LEFT JOIN Cuisine_Types ct ON r.cuisine_id = ct.cuisine_id
+            LEFT JOIN Dietary_Types dt ON r.dietary_id = dt.dietary_id
+            WHERE r.is_published = TRUE
+            ORDER BY r.created_at DESC
+            LIMIT 6
+        ");
+        $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     // Upcoming events
     $stmt = $pdo->prepare("
-        SELECT event_id, title, description, event_date, image_url
+        SELECT event_id, title, description, event_date, start_time, end_time, location, image_url, max_participants, current_participants
         FROM Events
-        WHERE event_date >= CURDATE()
-        ORDER BY event_date ASC
+        WHERE event_date >= CURDATE() AND is_active = TRUE
+        ORDER BY event_date ASC, start_time ASC
         LIMIT 6
     ");
     $stmt->execute();
@@ -60,12 +103,13 @@ try {
 
     // Community highlights (latest with comments count)
     $stmt = $pdo->query("
-        SELECT p.post_id, p.title, p.content, p.created_at,
-               u.first_name, u.last_name,
+        SELECT p.post_id, p.title, p.content, p.created_at, p.view_count,
+               u.first_name, u.last_name, u.username,
                COUNT(c.comment_id) AS comments_count
         FROM Community_Posts p
         JOIN Users u ON u.user_id = p.user_id
-        LEFT JOIN Comments c ON c.post_id = p.post_id
+        LEFT JOIN Comments c ON c.post_id = p.post_id AND c.is_approved = TRUE
+        WHERE p.is_published = TRUE AND u.is_active = TRUE
         GROUP BY p.post_id
         ORDER BY p.created_at DESC
         LIMIT 6
@@ -74,35 +118,33 @@ try {
 
     // Stats for fun counters
     $stats = [];
-    foreach (['Users','Recipes','Community_Posts','Comments'] as $tbl) {
-        $stats[$tbl] = (int)$pdo->query("SELECT COUNT(*) FROM {$tbl}")->fetchColumn();
-    }
+    $stats['Users'] = (int)$pdo->query("SELECT COUNT(*) FROM Users WHERE is_active = TRUE")->fetchColumn();
+    $stats['Recipes'] = (int)$pdo->query("SELECT COUNT(*) FROM Recipes WHERE is_published = TRUE")->fetchColumn();
+    $stats['Community_Posts'] = (int)$pdo->query("SELECT COUNT(*) FROM Community_Posts WHERE is_published = TRUE")->fetchColumn();
+    $stats['Comments'] = (int)$pdo->query("SELECT COUNT(*) FROM Comments WHERE is_approved = TRUE")->fetchColumn();
+
 } catch (Exception $e) {
-    // In production, log this
+    // Log the error for debugging
+    error_log("Database query error in index.php: " . $e->getMessage());
+    
+    // Fallback values
     $featuredRecipes = $featuredRecipes ?? [];
     $events = $events ?? [];
     $communityPosts = $communityPosts ?? [];
     $stats = $stats ?? ['Users'=>0,'Recipes'=>0,'Community_Posts'=>0,'Comments'=>0];
 }
 
+// Set page-specific variables
+$pageTitle = 'FoodFusion - Discover Culinary Excellence';
+$pageDescription = 'Join our vibrant community of food enthusiasts, share recipes, and explore culinary traditions from around the world.';
+$additionalCSS = ['assets/css/index.css'];
+
 // For JS to know login state (do not expose sensitive info)
 $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
+
+// Include universal head
+require_once 'includes/head.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodFusion - Discover Culinary Excellence</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-    <!-- Font Awesome Free 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <!-- Theme System CSS -->
-    <link rel="stylesheet" href="assets/css/theme.css">
-    <link rel="stylesheet" href="assets/css/header.css">
-    <link rel="stylesheet" href="assets/css/index.css">
-</head>
-<body>
 <?php if ($show_welcome && $user_logged_in): ?>
     <div class="welcome-alert" id="welcome-alert" role="alert" aria-live="polite">
         <button class="close-btn" onclick="document.getElementById('welcome-alert').remove()" aria-label="Close welcome alert">&times;</button>
@@ -176,15 +218,33 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             ?>
             <article class="recipe-card" onclick="location.href='recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
                 <div class="recipe-image">
-                    <img src="<?php echo h($img); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                    <?php if (!empty($r['image_url']) && file_exists($r['image_url'])): ?>
+                        <img src="<?php echo h($r['image_url']); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
+                    <?php else: ?>
+                        <div style="width:100%;height:100%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:white;font-size:2.5rem;">
+                            <i class="fas fa-utensils"></i>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <!-- Rating Badge -->
+                    <?php if (isset($r['average_rating']) && $r['average_rating'] > 0): ?>
+                        <div style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.8);color:white;padding:4px 8px;border-radius:12px;font-size:0.75rem;display:flex;align-items:center;gap:4px;">
+                            <i class="fas fa-star" style="color:#fbbf24;"></i>
+                            <?php echo number_format($r['average_rating'], 1); ?>
+                            <?php if (isset($r['rating_count'])): ?>
+                                <span style="opacity:0.8;">(<?php echo $r['rating_count']; ?>)</span>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <div class="recipe-content">
                     <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
-                    <p class="recipe-description"><?php echo h(excerpt($r['description'],50)); ?></p>
+                    <p class="recipe-description"><?php echo h(excerpt($r['description'], 80)); ?></p>
                     <div class="recipe-tags">
                         <?php if (!empty($r['cuisine_type'])): ?><span class="tag"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
-                        <?php if ($minutes): ?><span class="tag"><?php echo $minutes; ?> mins</span><?php endif; ?>
+                        <?php if ($minutes): ?><span class="tag"><i class="far fa-clock"></i> <?php echo $minutes; ?> mins</span><?php endif; ?>
                         <?php if (!empty($r['difficulty'])): ?><span class="tag difficulty"><?php echo h($r['difficulty']); ?></span><?php endif; ?>
+                        <?php if (isset($r['servings']) && $r['servings']): ?><span class="tag"><i class="fas fa-users"></i> <?php echo $r['servings']; ?> servings</span><?php endif; ?>
                     </div>
                 </div>
             </article>
@@ -278,18 +338,28 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
                                     </div>
                                     <div class="detail-item">
                                         <i class="far fa-clock"></i>
-                                        <span><?php echo h($time ?: '10:00 AM'); ?></span>
+                                        <span><?php echo h($e['start_time'] ? date('g:i A', strtotime($e['start_time'])) : '10:00 AM'); ?></span>
                                     </div>
+                                    <?php if (!empty($e['location'])): ?>
+                                    <div class="detail-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span><?php echo h($e['location']); ?></span>
+                                    </div>
+                                    <?php endif; ?>
                                 </div>
                                 
                                 <div class="card-footer">
                                     <div class="event-spots">
                                         <div class="spots-indicator">
-                                            <span class="spot-count">12</span> spots left
+                                            <?php 
+                                            $spotsLeft = ($e['max_participants'] ?? 20) - ($e['current_participants'] ?? 0);
+                                            $spotsLeft = max(0, $spotsLeft);
+                                            ?>
+                                            <span class="spot-count"><?php echo $spotsLeft; ?></span> spots left
                                         </div>
                                     </div>
-                                    <button class="register-btn" onclick="location.href='event.php?id=<?php echo (int)$e['event_id']; ?>'">
-                                        Register Now
+                                    <button class="register-btn" onclick="location.href='event-detail.php?id=<?php echo (int)$e['event_id']; ?>'" <?php echo $spotsLeft <= 0 ? 'disabled' : ''; ?>>
+                                        <?php echo $spotsLeft <= 0 ? 'Sold Out' : 'Register Now'; ?>
                                     </button>
                                 </div>
                             </div>
@@ -343,16 +413,26 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             <?php else: foreach ($communityPosts as $p): 
                 $initial = strtoupper(substr($p['first_name'], 0, 1));
                 ?>
-                <article class="post-card">
+                <article class="post-card" onclick="location.href='community-post.php?id=<?php echo (int)$p['post_id']; ?>'" style="cursor:pointer;">
                     <div class="post-header">
                         <div class="post-avatar" aria-hidden="true"><?php echo h($initial); ?></div>
-                        <div>
+                        <div style="flex:1;">
                             <div style="font-weight:600;"><?php echo h($p['first_name'] . ' ' . $p['last_name']); ?></div>
-                            <div class="post-time" style="color:var(--secondary-text); font-size:0.9rem;"><?php echo h(time_ago($p['created_at'])); ?> • <?php echo (int)$p['comments_count']; ?> comments</div>
+                            <div class="post-time" style="color:var(--secondary-text); font-size:0.875rem;">
+                                <?php echo h(time_ago($p['created_at'])); ?>
+                                <?php if (isset($p['view_count']) && $p['view_count'] > 0): ?>
+                                    • <?php echo number_format($p['view_count']); ?> views
+                                <?php endif; ?>
+                                • <?php echo (int)$p['comments_count']; ?> comments
+                            </div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:var(--spacing-sm);color:var(--muted-text);">
+                            <i class="fas fa-comment" style="font-size:0.875rem;"></i>
+                            <span style="font-size:0.875rem;"><?php echo (int)$p['comments_count']; ?></span>
                         </div>
                     </div>
-                    <h3 class="post-title" style="font-size:1.05rem; margin-bottom:0.35rem;"><?php echo h($p['title']); ?></h3>
-                    <p class="post-excerpt" style="color:var(--secondary-text);"><?php echo h(excerpt($p['content'])); ?></p>
+                    <h3 class="post-title" style="font-size:1.125rem; margin-bottom:var(--spacing-sm); line-height:1.4;"><?php echo h($p['title']); ?></h3>
+                    <p class="post-excerpt" style="color:var(--secondary-text); line-height:1.6;"><?php echo h(excerpt($p['content'], 120)); ?></p>
                 </article>
             <?php endforeach; endif; ?>
         </div>
@@ -362,205 +442,96 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     </div>
 </section>
 
-<!-- Footer -->
-<footer class="footer">
-    <div class="footer-container">
-        <div>
-            <h3>FoodFusion</h3>
-            <p>Bringing culinary enthusiasts together to share, learn, and celebrate the art of cooking.</p>
-            <div class="social-links">
-                <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="#" class="social-link" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-                <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
-            </div>
-        </div>
-        <div>
-            <h3>Quick Links</h3>
-            <ul class="footer-links">
-                <li><a href="recipes.php">Recipe Collection</a></li>
-                <li><a href="community.php">Community Cookbook</a></li>
-                <li><a href="resources.php">Culinary Resources</a></li>
-                <li><a href="about.php">About Us</a></li>
-            </ul>
-        </div>
-        <div>
-            <h3>Support</h3>
-            <ul class="footer-links">
-                <li><a href="contact.php">Contact Us</a></li>
-                <li><a href="privacy.php">Privacy Policy</a></li>
-                <li><a href="cookies.php">Cookie Policy</a></li>
-                <li><a href="#">FAQ</a></li>
-            </ul>
-        </div>
-        <div>
-            <h3>Newsletter</h3>
-            <p>Subscribe to get the latest recipes and cooking tips delivered to your inbox.</p>
-            <div style="margin-top: 1rem;">
-                <button class="btn btn-primary" onclick="openSignupModal()">Subscribe Now</button>
-            </div>
-        </div>
-    </div>
-    <div class="footer-bottom">
-        <p>&copy; <?php echo date('Y'); ?> FoodFusion. All rights reserved. Made with <i class="fas fa-heart" style="color: var(--accent-color);" aria-hidden="true"></i> for food lovers.</p>
-    </div>
-</footer>
-
-<!-- Cookie Banner -->
-<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie consent">
-    <div class="cookie-content">
-        <p>We use cookies to enhance your experience. By continuing, you consent to our use of cookies.</p>
-        <div>
-            <a href="cookies.php" class="btn btn-outline">Learn More</a>
-            <button class="btn btn-primary" onclick="acceptCookies()">Accept All</button>
-        </div>
-    </div>
-</div>
-
-<!-- Signup Modal -->
-<div class="modal" id="signup-modal" role="dialog" aria-modal="true" aria-labelledby="signup-title">
-    <div class="modal-content">
-        <button class="modal-close" onclick="closeSignupModal()" aria-label="Close">&times;</button>
-        <h2 id="signup-title">Join FoodFusion</h2>
-        <p>Ready to share your culinary adventures? Join our community of passionate food lovers!</p>
-        <div style="display:flex;gap:1rem;justify-content:center;">
-            <a href="auth/register.php" class="btn btn-primary">Sign Up Now</a>
-            <button class="btn btn-outline" onclick="closeSignupModal()">Maybe Later</button>
-        </div>
-    </div>
-</div>
-
-<!-- Theme System JavaScript -->
-<script src="assets/js/theme.js"></script>
-
-<script>
+<?php
+// Set page-specific JavaScript
+$inlineJS = '
     // Login state to avoid nagging guests repeatedly
-    const userLoggedIn = <?php echo $isLoggedInFlag; ?>;
-
-    // Cookie banner
-    document.addEventListener('DOMContentLoaded', () => {
-        if (!localStorage.getItem('cookiesAccepted')) {
-            document.getElementById('cookie-banner').style.display = 'block';
-        }
-    });
-    function acceptCookies() {
-        localStorage.setItem('cookiesAccepted', 'true');
-        document.getElementById('cookie-banner').style.display = 'none';
-    }
-
-    // Profile dropdown
-    function toggleProfileDropdown() {
-        const dd = document.getElementById('profile-dropdown');
-        const expanded = dd.classList.toggle('show');
-        document.querySelector('.profile-button').setAttribute('aria-expanded', expanded ? 'true' : 'false');
-    }
-    window.addEventListener('click', (e) => {
-        if (!e.target.closest('.profile-dropdown')) {
-            const dd = document.getElementById('profile-dropdown');
-            dd && dd.classList.remove('show');
-        }
-    });
-
-    // Signup modal
-    function openSignupModal() { document.getElementById('signup-modal').style.display = 'flex'; }
-    function closeSignupModal() { document.getElementById('signup-modal').style.display = 'none'; }
-    // Auto show once for guests after 20s
-    setTimeout(() => {
-        if (!userLoggedIn && !localStorage.getItem('signupModalShown')) {
-            openSignupModal();
-            localStorage.setItem('signupModalShown', 'true');
-        }
-    }, 20000);
+    const userLoggedIn = ' . $isLoggedInFlag . ';
 
     // Search: enter-to-search
-    const searchBar = document.getElementById('search-bar');
-    searchBar.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            const q = searchBar.value.trim();
-            if (q) window.location.href = 'recipes.php?search=' + encodeURIComponent(q);
-        }
-    });
+    const searchBar = document.getElementById("search-bar");
+    if (searchBar) {
+        searchBar.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                const q = searchBar.value.trim();
+                if (q) window.location.href = "recipes.php?search=" + encodeURIComponent(q);
+            }
+        });
 
-    // Search: typeahead suggestions (lightweight)
-    const suggestionsBox = document.getElementById('suggestions');
-    let activeIndex = -1;
-    let items = [];
+        // Search: typeahead suggestions
+        const suggestionsBox = document.getElementById("suggestions");
+        let activeIndex = -1;
+        let items = [];
 
-    function showSuggestions(list) {
-        if (!list.length) {
-            suggestionsBox.style.display = 'none';
-            return;
+        function showSuggestions(list) {
+            if (!list.length) {
+                suggestionsBox.style.display = "none";
+                return;
+            }
+            items = list;
+            suggestionsBox.innerHTML = list.map((s, i) =>
+                `<div class="suggestion-item" role="option" data-index="${i}" data-id="${s.id}">${s.title}</div>`
+            ).join("");
+            suggestionsBox.style.display = "block";
         }
-        items = list;
-        suggestionsBox.innerHTML = list.map((s, i) =>
-            `<div class="suggestion-item" role="option" data-index="${i}" data-id="${s.id}">${s.title}</div>`
-        ).join('');
-        suggestionsBox.style.display = 'block';
+
+        function fetchSuggestions(q) {
+            if (q.length < 2) { 
+                suggestionsBox.style.display = "none"; 
+                return; 
+            }
+            fetch("api/search_suggestions.php?q=" + encodeURIComponent(q))
+                .then(r => r.json())
+                .then(data => showSuggestions(data))
+                .catch(() => suggestionsBox.style.display = "none");
+        }
+
+        let debounceTimer;
+        searchBar.addEventListener("input", (e) => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchSuggestions(e.target.value.trim()), 200);
+        });
+
+        suggestionsBox.addEventListener("click", (e) => {
+            const item = e.target.closest(".suggestion-item");
+            if (!item) return;
+            const id = item.getAttribute("data-id");
+            if (id) window.location.href = "recipe-detail.php?id=" + id;
+        });
+
+        searchBar.addEventListener("keydown", (e) => {
+            const children = [...suggestionsBox.querySelectorAll(".suggestion-item")];
+            if (!children.length) return;
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                activeIndex = (activeIndex + 1) % children.length;
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                activeIndex = (activeIndex - 1 + children.length) % children.length;
+            } else if (e.key === "Enter" && activeIndex >= 0) {
+                e.preventDefault();
+                children[activeIndex].click();
+                return;
+            } else {
+                return;
+            }
+            children.forEach(el => el.classList.remove("active"));
+            children[activeIndex].classList.add("active");
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".search-container")) {
+                suggestionsBox.style.display = "none";
+            }
+        });
     }
+';
 
-    function fetchSuggestions(q) {
-        if (q.length < 2) { suggestionsBox.style.display = 'none'; return; }
-        fetch('api/search_suggestions.php?q=' + encodeURIComponent(q))
-            .then(r => r.json())
-            .then(data => showSuggestions(data))
-            .catch(() => suggestionsBox.style.display = 'none');
-    }
-
-    let debounceTimer;
-    searchBar.addEventListener('input', (e) => {
-        clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => fetchSuggestions(e.target.value.trim()), 200);
-    });
-
-    suggestionsBox.addEventListener('click', (e) => {
-        const item = e.target.closest('.suggestion-item');
-        if (!item) return;
-        const id = item.getAttribute('data-id');
-        if (id) window.location.href = 'recipe.php?id=' + id;
-    });
-
-    searchBar.addEventListener('keydown', (e) => {
-        const children = [...suggestionsBox.querySelectorAll('.suggestion-item')];
-        if (!children.length) return;
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            activeIndex = (activeIndex + 1) % children.length;
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            activeIndex = (activeIndex - 1 + children.length) % children.length;
-        } else if (e.key === 'Enter' && activeIndex >= 0) {
-            e.preventDefault();
-            children[activeIndex].click();
-            return;
-        } else {
-            return;
-        }
-        children.forEach(el => el.classList.remove('active'));
-        children[activeIndex].classList.add('active');
-    });
-
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('.search-container')) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    // Navbar scroll effect
-    window.addEventListener('scroll', () => {
-        const navbar = document.querySelector('.navbar');
-        if (window.scrollY > 100) {
-            navbar.style.background = 'rgba(255,255,255,0.95)';
-            navbar.style.backdropFilter = 'blur(10px)';
-        } else {
-            navbar.style.background = 'var(--primary-bg)';
-            navbar.style.backdropFilter = 'none';
-        }
-    });
-
-        // Modern Events Carousel Controller
-// Modern Events Carousel Controller - Simple & Reliable
-class EventsCarousel {
-    constructor() {
+// Add Events Carousel JavaScript to inline JS
+$inlineJS .= '
+    // Modern Events Carousel Controller - Simple & Reliable
+    class EventsCarousel {
+        constructor() {
         this.track = document.getElementById('events-track');
         this.viewport = document.getElementById('events-viewport');
         this.prevBtn = document.getElementById('nav-prev');
@@ -827,9 +798,11 @@ class EventsCarousel {
 }
 
     // Initialize carousel when DOM is ready
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener("DOMContentLoaded", () => {
         new EventsCarousel();
     });
-</script>
-</body>
-</html>
+';
+
+// Include universal footer
+require_once 'includes/footer.php';
+?>
