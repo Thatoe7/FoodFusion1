@@ -1,12 +1,15 @@
-/* Navigation - Same as index.php */
+/* Navigation - Jevelin Inspired */
 .navbar {
     position: fixed;
     top: 0;
     width: 100%;
-    background: var(--primary-bg);
-    box-shadow: 0 2px 20px var(--card-shadow);
-    z-index: 1000;
-    padding: 1rem 0;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-md);
+    z-index: var(--z-fixed);
+    padding: var(--space-4) 0;
+    transition: var(--transition-all);
+    border-bottom: 1px solid var(--border-light);
 }
 
 .nav-container {
@@ -19,44 +22,55 @@
 }
 
 .logo {
-    font-family: 'Poppins', sans-serif;
-    font-size: 1.8rem;
+    font-family: var(--font-heading);
+    font-size: var(--text-2xl);
     font-weight: 700;
-    color: var(--accent-color);
+    color: var(--accent-primary);
     text-decoration: none;
+    transition: var(--transition-all);
+}
+
+.logo:hover {
+    color: var(--primary-dark);
+    transform: scale(1.05);
 }
 
 .nav-menu {
     display: flex;
     list-style: none;
-    gap: 2rem;
+    gap: var(--space-8);
+    align-items: center;
 }
 
 .nav-link {
     text-decoration: none;
-    color: var(--primary-text);
+    color: var(--text-primary);
     font-weight: 500;
-    transition: var(--transition);
+    font-size: var(--text-sm);
+    transition: var(--transition-all);
     position: relative;
+    padding: var(--space-2) 0;
 }
 
 .nav-link:hover, .nav-link.active {
-    color: var(--accent-color);
+    color: var(--accent-primary);
 }
 
 .nav-link.active::after {
     content: '';
     position: absolute;
-    bottom: -5px;
+    bottom: 0;
     left: 0;
     right: 0;
     height: 2px;
-    background: var(--accent-color);
+    background: var(--accent-primary);
+    border-radius: var(--radius-full);
 }
 
 .auth-buttons {
     display: flex;
-    gap: 1rem;
+    gap: var(--space-3);
+    align-items: center;
 }
 
 .profile-dropdown {
@@ -67,46 +81,55 @@
 .profile-button {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background: none;
-    border: 2px solid var(--divider-color);
-    border-radius: 8px;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-xl);
     cursor: pointer;
-    transition: var(--transition);
+    transition: var(--transition-all);
     text-decoration: none;
-    color: var(--primary-text);
+    color: var(--text-primary);
+    font-weight: 500;
 }
 
 .profile-button:hover {
-    border-color: var(--accent-color);
-    color: var(--accent-color);
+    background: var(--bg-tertiary);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
 }
 
 .profile-avatar {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--accent-color);
-    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-full);
+    background: var(--accent-primary);
+    color: var(--white);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
+    border: 2px solid var(--white);
+    box-shadow: var(--shadow-sm);
 }
 
 .dropdown-content {
     display: none;
     position: absolute;
     right: 0;
-    background-color: white;
-    min-width: 200px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    z-index: 1001;
-    border: 1px solid var(--divider-color);
-    padding: 0.5rem 0;
+    top: calc(100% + var(--space-2));
+    background-color: var(--white);
+    min-width: 220px;
+    box-shadow: var(--shadow-xl);
+    border-radius: var(--radius-xl);
+    z-index: var(--z-dropdown);
+    border: 1px solid var(--border-light);
+    padding: var(--space-2) 0;
+    overflow: hidden;
+    animation: slideUp 0.2s ease-out;
 }
 
 .dropdown-content.show {
@@ -114,32 +137,42 @@
 }
 
 .dropdown-item {
-    display: block;
-    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
     text-decoration: none;
-    color: var(--primary-text);
-    transition: var(--transition);
+    color: var(--text-primary);
+    transition: var(--transition-fast);
     border: none;
     background: none;
     width: 100%;
     text-align: left;
     cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 500;
 }
 
 .dropdown-item:hover {
-    background-color: #f8f9fa;
-    color: var(--accent-color);
+    background-color: var(--bg-secondary);
+    color: var(--accent-primary);
+    padding-left: var(--space-6);
 }
 
 .dropdown-item i {
-    margin-right: 0.5rem;
     width: 16px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.dropdown-item:hover i {
+    color: var(--accent-primary);
 }
 
 .dropdown-divider {
     height: 1px;
-    background: var(--divider-color);
-    margin: 0.5rem 0;
+    background: var(--border-light);
+    margin: var(--space-2) 0;
 }
 
 .btn {
