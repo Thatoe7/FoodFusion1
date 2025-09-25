@@ -94,91 +94,312 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodFusion - Discover Culinary Excellence</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Free 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Jevelin Theme CSS -->
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <link rel="stylesheet" href="assets/css/header.css">
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --secondary-bg: #000000ff;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.08);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff; 
+        /* Page-specific overrides for Jevelin theme */
+        body { 
+            padding-top: 80px; /* Account for fixed navbar */
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: var(--primary-bg); color: var(--primary-text); line-height: 1.6; }
 
 
-        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: 500; text-decoration: none; transition: var(--transition); cursor: pointer; display: inline-block; text-align: center; }
-        .btn-primary { background: var(--accent-color); color: white; }
-        .btn-primary:hover { background: var(--hover-color); transform: translateY(-2px); }
-        .btn-outline { background: transparent; color: var(--primary-text); border: 2px solid var(--primary-text); }
-        .btn-outline:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        /* Welcome Alert */
+        .welcome-alert { 
+            background: linear-gradient(135deg, var(--success), #27ae60); 
+            color: white; 
+            padding: var(--space-4); 
+            text-align: center; 
+            position: fixed; 
+            top: 100px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            border-radius: var(--radius-xl); 
+            box-shadow: var(--shadow-lg); 
+            z-index: var(--z-toast); 
+            max-width: 500px; 
+            width: 90%; 
+        }
+        .welcome-alert .close-btn { 
+            position: absolute; 
+            top: var(--space-2); 
+            right: var(--space-3); 
+            background: none; 
+            border: none; 
+            color: white; 
+            font-size: var(--text-xl); 
+            cursor: pointer; 
+            opacity: 0.8; 
+            transition: opacity var(--transition-fast);
+        }
+        .welcome-alert .close-btn:hover { opacity: 1; }
 
-        /* Alerts */
-        .welcome-alert { background: linear-gradient(135deg, var(--success-color), #48BB78); color: white; padding: 1rem; text-align: center; position: fixed; top: 80px; left: 50%; transform: translateX(-50%); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 1002; max-width: 500px; width: 90%; }
-        .welcome-alert .close-btn { position: absolute; top: 0.5rem; right: 0.75rem; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.8; }
+        /* Hero Section - Jevelin Style */
+        .hero { 
+            position: relative;
+            padding: var(--space-32) 0 var(--space-24); 
+            text-align: center;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('images/carbonara.jpg') no-repeat center center;
+            background-size: cover;
+            background-attachment: fixed;
+            opacity: 0.1;
+            z-index: -1;
+        }
+        .hero-container { 
+            position: relative;
+            z-index: 1;
+            max-width: var(--container-xl); 
+            margin: 0 auto; 
+            padding: 0 var(--space-4); 
+        }
+        .hero h1 { 
+            font-family: var(--font-family-heading); 
+            font-size: var(--text-6xl); 
+            font-weight: var(--font-extrabold); 
+            color: var(--text-primary);
+            margin-bottom: var(--space-6); 
+            line-height: var(--leading-none);
+        }
+        .hero p { 
+            font-size: var(--text-xl); 
+            color: var(--text-secondary); 
+            margin-bottom: var(--space-8); 
+            max-width: 600px; 
+            margin-left: auto; 
+            margin-right: auto; 
+        }
+        .hero-cta { 
+            display: flex; 
+            gap: var(--space-4); 
+            justify-content: center; 
+            margin-bottom: var(--space-8);
+            flex-wrap: wrap;
+        }
 
-        /* Hero */
-        .hero { padding: 150px 0 40px; text-align: center;  
-                background: 
-                linear-gradient(135deg, rgba(92, 92, 92, 0.8) 0%, rgba(224, 238, 252, 0.8) 100%),
-                url('images/carbonara.jpg') no-repeat center center;
-                background-size: cover; 
-                background-attachment: fixed;
-                background-blend-mode: overlay; 
-                background-color: rgba(255, 255, 255, 0.6);
-            }
-        .hero-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-        .hero h1 { font-family: 'Poppins', sans-serif; font-size: 3.2rem; font-weight: 700; margin-bottom: 1rem; }
-        .hero p { font-size: 1.1rem; color: var(--secondary-text); margin-bottom: 1.5rem; max-width: 700px; margin-left: auto; margin-right: auto; }
-        .hero-cta { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2rem; }
+        /* Search + suggestions - Jevelin Style */
+        .search-container { 
+            max-width: 540px; 
+            margin: 0 auto; 
+            position: relative; 
+        }
+        .search-bar { 
+            width: 100%; 
+            padding: var(--space-4) var(--space-6) var(--space-4) var(--space-12); 
+            border: 2px solid var(--border-light); 
+            border-radius: var(--radius-full); 
+            font-size: var(--text-base); 
+            font-family: var(--font-family-primary);
+            transition: all var(--transition-base); 
+            background-color: var(--bg-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .search-bar:focus { 
+            outline: none; 
+            border-color: var(--accent-color); 
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+        .search-icon { 
+            position: absolute; 
+            left: var(--space-4); 
+            top: 50%; 
+            transform: translateY(-50%); 
+            color: var(--text-secondary); 
+            font-size: var(--text-lg);
+        }
+        .suggestions { 
+            position: absolute; 
+            top: 100%; 
+            left: 0; 
+            right: 0; 
+            background: var(--bg-primary); 
+            border: 1px solid var(--border-light); 
+            border-radius: var(--radius-xl); 
+            margin-top: var(--space-2); 
+            box-shadow: var(--shadow-lg); 
+            display: none; 
+            overflow: hidden; 
+            z-index: var(--z-dropdown); 
+        }
+        .suggestion-item { 
+            padding: var(--space-3) var(--space-4); 
+            cursor: pointer; 
+            transition: background-color var(--transition-fast);
+            font-size: var(--text-sm);
+        }
+        .suggestion-item:hover, 
+        .suggestion-item.active { 
+            background: var(--bg-secondary); 
+            color: var(--accent-color);
+        }
 
-        /* Search + suggestions */
-        .search-container { max-width: 540px; margin: 0 auto; position: relative; }
-        .search-bar { width: 100%; padding: 1rem 1.5rem 1rem 3rem; border: 2px solid var(--divider-color); border-radius: 50px; font-size: 1rem; transition: var(--transition); }
-        .search-bar:focus { outline: none; border-color: var(--accent-color); }
-        .search-icon { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--secondary-text); }
-        .suggestions { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid var(--divider-color); border-radius: 12px; margin-top: 8px; box-shadow: 0 8px 30px var(--card-shadow); display: none; overflow: hidden; z-index: 1100; }
-        .suggestion-item { padding: 0.75rem 1rem; cursor: pointer; }
-        .suggestion-item:hover, .suggestion-item.active { background: #f8f9fa; }
+        /* Sections - Jevelin Style */
+        .section-container { 
+            max-width: var(--container-xl); 
+            margin: 0 auto; 
+            padding: 0 var(--space-4); 
+        }
+        .section-header { 
+            text-align: center; 
+            margin: var(--space-24) 0 var(--space-16); 
+        }
+        .section-header h2 { 
+            font-family: var(--font-family-heading); 
+            font-size: var(--text-4xl); 
+            font-weight: var(--font-bold); 
+            color: var(--text-primary);
+            margin-bottom: var(--space-4); 
+        }
+        .section-header p { 
+            font-size: var(--text-lg);
+            color: var(--text-secondary); 
+            max-width: 600px;
+            margin: 0 auto;
+        }
 
-        /* Sections */
-        .section-container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
-        .section-header { text-align: center; margin: 3rem 0 2rem; }
-        .section-header h2 { font-family: 'Poppins', sans-serif; font-size: 2.1rem; font-weight: 600; margin-bottom: 0.5rem; }
-        .section-header p { color: var(--secondary-text); }
-
-        /* Recipe grid */
-        .recipe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
-        .recipe-card { background: white; border-radius: 16px; box-shadow: 0 8px 30px var(--card-shadow); overflow: hidden; transition: var(--transition); cursor: pointer; display: flex; flex-direction: column; }
-        .recipe-card:hover { transform: translateY(-6px); }
-        .recipe-image { width: 100%; height: 200px; background: linear-gradient(45deg, var(--accent-color), var(--hover-color)); display: flex; align-items: center; justify-content: center; color: white; font-size: 2rem; position: relative; }
-        .recipe-content { padding: 1rem 1.25rem 1.25rem; flex: 1; display: flex; flex-direction: column; }
-        .recipe-title { font-family: 'Poppins', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.35rem; }
-        .recipe-description { color: var(--secondary-text); font-size: 0.95rem; margin-bottom: 0.75rem; }
-        .recipe-tags { display: flex; gap: 0.5rem; margin-top: auto; flex-wrap: wrap; }
-        .tag { background: #f8f9fa; color: var(--secondary-text); padding: 0.25rem 0.6rem; border-radius: 16px; font-size: 0.8rem; font-weight: 500; }
-        .tag.difficulty { background: var(--accent-color); color: white; }
+        /* Recipe grid - Modern Jevelin Cards */
+        .recipe-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: var(--space-8); 
+        }
+        .recipe-card { 
+            background: var(--bg-primary); 
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-2xl); 
+            box-shadow: var(--shadow-sm); 
+            overflow: hidden; 
+            transition: all var(--transition-base); 
+            cursor: pointer; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .recipe-card:hover { 
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px); 
+            border-color: var(--accent-color);
+        }
+        .recipe-image { 
+            width: 100%; 
+            height: 220px; 
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-hover)); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-size: var(--text-3xl); 
+            position: relative; 
+            overflow: hidden;
+        }
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+        .recipe-card:hover .recipe-image img {
+            transform: scale(1.05);
+        }
+        .recipe-content { 
+            padding: var(--space-6); 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        .recipe-title { 
+            font-family: var(--font-family-heading); 
+            font-size: var(--text-xl); 
+            font-weight: var(--font-semibold); 
+            color: var(--text-primary);
+            margin-bottom: var(--space-3); 
+            line-height: var(--leading-tight);
+        }
+        .recipe-description { 
+            color: var(--text-secondary); 
+            font-size: var(--text-sm); 
+            line-height: var(--leading-relaxed);
+            margin-bottom: var(--space-4); 
+            flex: 1;
+        }
+        .recipe-tags { 
+            display: flex; 
+            gap: var(--space-2); 
+            margin-top: auto; 
+            flex-wrap: wrap; 
+        }
+        .tag { 
+            background: var(--bg-secondary); 
+            color: var(--text-secondary); 
+            padding: var(--space-1) var(--space-3); 
+            border-radius: var(--radius-full); 
+            font-size: var(--text-xs); 
+            font-weight: var(--font-medium); 
+            transition: all var(--transition-fast);
+        }
+        .tag.difficulty { 
+            background: var(--accent-color); 
+            color: var(--text-inverse); 
+        }
+        .tag:hover {
+            background: var(--accent-color);
+            color: var(--text-inverse);
+        }
+        /* Call-to-action card - Jevelin Style */
         .call-to-action-card {
-            background-color: #f8f9fa; /* A subtle background color */
-            border: 2px dashed var(--divider-color); /* A dashed border to stand out */
-            display: flex; /* Flexbox is still good here */
-            align-items: center; /* Center vertically */
-            justify-content: center; /* Center horizontally */
-            text-decoration: none; /* Remove underline from a link */
+            background-color: var(--bg-secondary);
+            border: 2px dashed var(--border-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .call-to-action-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, var(--accent-light), transparent);
+            opacity: 0;
+            transition: opacity var(--transition-base);
         }
 
         .call-to-action-card:hover {
-            border-color: var(--accent-color); /* Change border color on hover */
-            transform: translateY(-6px); /* Consistent hover effect */
-            box-shadow: 0 8px 30px var(--card-shadow); /* Consistent box shadow on hover */
+            border-color: var(--accent-color);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-style: solid;
+        }
+
+        .call-to-action-card:hover::before {
+            opacity: 1;
+        }
+
+        .call-to-action-card .recipe-content {
+            position: relative;
+            z-index: 1;
         }
         /* Events Showcase - Modern Design */
         .events-showcase {
