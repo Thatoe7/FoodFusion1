@@ -40,8 +40,8 @@ function total_minutes($prep, $cook) {
 try {
     // Featured recipes (latest)
     $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
+        SELECT recipe_id, title, description, image_url, cuisine_name, dietary_name, difficulty, servings, prep_time, cook_time, created_at
+        FROM Recipe_Summary
         ORDER BY created_at DESC
         LIMIT 6
     ");
@@ -98,6 +98,7 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     <!-- Font Awesome Free 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
     <style>
         :root {
             --primary-bg: #FFFFFF;
@@ -751,7 +752,7 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
                     <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
                     <p class="recipe-description"><?php echo h(excerpt($r['description'],50)); ?></p>
                     <div class="recipe-tags">
-                        <?php if (!empty($r['cuisine_type'])): ?><span class="tag"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
+                        <?php if (!empty($r['cuisine_name'])): ?><span class="tag"><?php echo h($r['cuisine_name']); ?></span><?php endif; ?>
                         <?php if ($minutes): ?><span class="tag"><?php echo $minutes; ?> mins</span><?php endif; ?>
                         <?php if (!empty($r['difficulty'])): ?><span class="tag difficulty"><?php echo h($r['difficulty']); ?></span><?php endif; ?>
                     </div>

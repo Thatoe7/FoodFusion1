@@ -18,11 +18,8 @@ if (!$recipe_id) {
 $pdo = getDB();
 
 try {
-    // Get recipe details with author information
-    $recipe_query = "SELECT r.*, u.first_name, u.last_name 
-                     FROM Recipes r 
-                     LEFT JOIN Users u ON r.user_id = u.user_id 
-                     WHERE r.recipe_id = ?";
+    // Get recipe details from normalized view
+    $recipe_query = "SELECT * FROM Recipe_Summary WHERE recipe_id = ?";
     $stmt = $pdo->prepare($recipe_query);
     $stmt->execute([$recipe_id]);
     $recipe = $stmt->fetch();
@@ -32,8 +29,12 @@ try {
         exit();
     }
 
-    // Get recipe ingredients
-    $ingredients_query = "SELECT * FROM Recipe_Ingredients WHERE recipe_id = ? ORDER BY ingredient_id";
+    // Get recipe ingredients with names (normalized schema)
+    $ingredients_query = "SELECT ri.quantity, ri.unit, ri.preparation_notes, i.ingredient_name
+                          FROM Recipe_Ingredients ri
+                          JOIN Ingredients i ON i.ingredient_id = ri.ingredient_id
+                          WHERE ri.recipe_id = ?
+                          ORDER BY ri.ingredient_order";
     $stmt = $pdo->prepare($ingredients_query);
     $stmt->execute([$recipe_id]);
     $ingredients = $stmt->fetchAll();
@@ -64,6 +65,7 @@ try {
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
     
     <style>
         :root {
@@ -487,11 +489,11 @@ try {
                     <p class="recipe-description"><?php echo htmlspecialchars($recipe['description']); ?></p>
 
                     <div class="recipe-meta-grid">
-                        <?php if ($recipe['cuisine_type']): ?>
+                        <?php if ($recipe['cuisine_name']): ?>
                         <div class="meta-card">
                             <div class="meta-icon"><i class="fas fa-globe"></i></div>
                             <div class="meta-label">Cuisine</div>
-                            <div class="meta-value"><?php echo htmlspecialchars($recipe['cuisine_type']); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars($recipe['cuisine_name']); ?></div>
                         </div>
                         <?php endif; ?>
 
@@ -527,11 +529,11 @@ try {
                         </div>
                         <?php endif; ?>
 
-                        <?php if ($recipe['dietary_type']): ?>
+                        <?php if ($recipe['dietary_name']): ?>
                         <div class="meta-card">
                             <div class="meta-icon"><i class="fas fa-leaf"></i></div>
                             <div class="meta-label">Dietary</div>
-                            <div class="meta-value"><?php echo htmlspecialchars($recipe['dietary_type']); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars($recipe['dietary_name']); ?></div>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -542,7 +544,7 @@ try {
                         <?php echo strtoupper(substr($recipe['first_name'], 0, 1)); ?>
                     </div>
                     <div class="author-name">
-                        <?php echo htmlspecialchars($recipe['first_name'] . ' ' . $recipe['last_name']); ?>
+                        <?php echo htmlspecialchars($recipe['author_name']); ?>
                     </div>
                     <div class="author-date">
                         Created on <?php echo date('F j, Y', strtotime($recipe['created_at'])); ?>

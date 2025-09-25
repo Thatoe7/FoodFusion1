@@ -1,0 +1,43 @@
+:root{
+  --ff-body:'Inter',sans-serif;--ff-heading:'Poppins',sans-serif;
+  --color-primary:#3b6cff;--color-accent:#ff7043;--color-text:#1f1f1f;--color-muted:#6e6e6e;--color-bg:#ffffff;--color-soft:#f6f7fb;--shadow:0 10px 30px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--ff-body);color:var(--color-text);background:var(--color-bg);line-height:1.65}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+
+/* Jevelin-like navbar */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(10px);box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.nav-container{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
+.logo{font-family:var(--ff-heading);font-weight:700;font-size:22px;letter-spacing:.2px;color:var(--color-accent)}
+.nav-menu{display:flex;list-style:none;gap:22px}
+.nav-link{position:relative;font-weight:600;color:#323232}
+.nav-link:after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--color-accent);transition:width .25s ease}
+.nav-link:hover:after,.nav-link.active:after{width:100%}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;border-radius:10px;padding:12px 18px;font-weight:600;transition:all .25s ease;cursor:pointer}
+.btn-primary{background:var(--color-accent);color:#fff}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow);background:#ff865f}
+.btn-outline{border:2px solid #1f1f1f;color:#1f1f1f;background:transparent}
+.btn-outline:hover{border-color:var(--color-accent);color:var(--color-accent)}
+
+/* Sections, cards */
+.section{padding:80px 0}
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.card{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.06)}
+
+/* Footer */
+.footer{background:#121212;color:#eaeaea;padding:60px 0 30px;margin-top:60px}
+.footer a{color:#c9c9c9}
+.footer a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.08);margin-top:24px;padding-top:24px;text-align:center;color:#a5a5a5}
+
+/* Utilities */
+.grid{display:grid;gap:24px}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:1200px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:768px){.grid-3,.grid-2{grid-template-columns:1fr}.nav-menu{display:none}}
+

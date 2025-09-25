@@ -6,6 +6,8 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../includes/session.php';
 require_once __DIR__ . '/../includes/db_connect.php';
 
+$pdo = getDB();
+
 $q = trim($_GET['q'] ?? '');
 if ($q === '' || mb_strlen($q) < 2) {
     echo json_encode([]);
@@ -13,11 +15,11 @@ if ($q === '' || mb_strlen($q) < 2) {
 }
 
 try {
-    // Match on title or cuisine; limit to 8 to keep UI snappy
+    // Match on title or cuisine (normalized view); limit to 8 to keep UI snappy
     $stmt = $pdo->prepare("
         SELECT recipe_id AS id, title
-        FROM Recipes
-        WHERE title LIKE :q OR cuisine_type LIKE :q
+        FROM Recipe_Summary
+        WHERE title LIKE :q OR cuisine_name LIKE :q
         ORDER BY created_at DESC
         LIMIT 8
     ");

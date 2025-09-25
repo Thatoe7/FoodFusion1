@@ -25,7 +25,12 @@ $user_id = $user['user_id'];
 $pdo = getDB();
 
 // Fetch recipes created by the current user
-$stmt = $pdo->prepare("SELECT * FROM Recipes WHERE user_id = ? ORDER BY created_at DESC");
+$stmt = $pdo->prepare("SELECT r.*, ct.cuisine_name, dt.dietary_name
+                       FROM Recipes r
+                       LEFT JOIN Cuisine_Types ct ON ct.cuisine_id = r.cuisine_id
+                       LEFT JOIN Dietary_Types dt ON dt.dietary_id = r.dietary_id
+                       WHERE r.user_id = ?
+                       ORDER BY r.created_at DESC");
 $stmt->execute([$user_id]);
 $recipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
@@ -440,7 +445,7 @@ $recipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php foreach ($recipes as $r):
                     $img = $r['image_url'] ?: 'images/placeholder-recipe.jpg';
                 ?>
-                <article class="recipe-card" data-cuisine="<?php echo h($r['cuisine_type']); ?>" data-dietary="<?php echo h($r['dietary_type'] ?: 'None'); ?>">
+                <article class="recipe-card" data-cuisine="<?php echo h($r['cuisine_name']); ?>" data-dietary="<?php echo h($r['dietary_name'] ?: 'None'); ?>">
                     <a href="recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>" aria-label="View <?php echo h($r['title']); ?>">
                         <?php if ($r['image_url']): ?>
                             <img src="<?php echo h($r['image_url']); ?>" alt="<?php echo h($r['title']); ?>" class="recipe-image">
@@ -453,11 +458,11 @@ $recipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
                             <p class="recipe-description"><?php echo h(excerpt($r['description'])); ?></p>
                             <div class="recipe-meta">
-                                <span><i class="fas fa-utensils"></i> <?php echo h($r['cuisine_type']); ?></span>
+                                <span><i class="fas fa-utensils"></i> <?php echo h($r['cuisine_name']); ?></span>
                                 <span><i class="fas fa-clock"></i> <?php echo total_minutes($r['prep_time'], $r['cook_time']); ?> min</span>
                                 <span><i class="fas fa-users"></i> <?php echo (int)$r['servings']; ?> servings</span>
-                                <?php if ($r['dietary_type']): ?>
-                                    <span><i class="fas fa-leaf"></i> <?php echo h($r['dietary_type']); ?></span>
+                                <?php if ($r['dietary_name']): ?>
+                                    <span><i class="fas fa-leaf"></i> <?php echo h($r['dietary_name']); ?></span>
                                 <?php endif; ?>
                             </div>
                         </div>

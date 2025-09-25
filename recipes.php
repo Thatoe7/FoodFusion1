@@ -21,18 +21,18 @@ $where_conditions = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_type LIKE ?)";
+    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_name LIKE ?)";
     $search_term = "%$search%";
     $params = array_merge($params, [$search_term, $search_term, $search_term]);
 }
 
 if (!empty($cuisine_filter)) {
-    $where_conditions[] = "cuisine_type = ?";
+    $where_conditions[] = "cuisine_name = ?";
     $params[] = $cuisine_filter;
 }
 
 if (!empty($dietary_filter)) {
-    $where_conditions[] = "dietary_type = ?";
+    $where_conditions[] = "dietary_name = ?";
     $params[] = $dietary_filter;
 }
 
@@ -48,15 +48,13 @@ if (!in_array($sort_by, $valid_sorts)) {
 }
 
 // Build final query
-$base_query = "SELECT r.*, u.first_name, u.last_name 
-               FROM Recipes r 
-               LEFT JOIN Users u ON r.user_id = u.user_id";
+$base_query = "SELECT * FROM Recipe_Summary";
 
 if (!empty($where_conditions)) {
     $base_query .= " WHERE " . implode(" AND ", $where_conditions);
 }
 
-$base_query .= " ORDER BY r.$sort_by DESC";
+$base_query .= " ORDER BY $sort_by DESC";
 
 // Execute query
 $stmt = $pdo->prepare($base_query);
@@ -64,8 +62,8 @@ $stmt->execute($params);
 $recipes = $stmt->fetchAll();
 
 // Get unique values for filter dropdowns
-$cuisines = $pdo->query("SELECT DISTINCT cuisine_type FROM Recipes WHERE cuisine_type IS NOT NULL ORDER BY cuisine_type")->fetchAll();
-$dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE dietary_type IS NOT NULL ORDER BY dietary_type")->fetchAll();
+$cuisines = $pdo->query("SELECT DISTINCT cuisine_name FROM Recipe_Summary WHERE cuisine_name IS NOT NULL ORDER BY cuisine_name")->fetchAll();
+$dietary_types = $pdo->query("SELECT DISTINCT dietary_name FROM Recipe_Summary WHERE dietary_name IS NOT NULL ORDER BY dietary_name")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -81,6 +79,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/theme.css">
     
     <style>
         :root {
@@ -493,9 +492,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="cuisine" class="filter-select">
                             <option value="">All Cuisines</option>
                             <?php foreach ($cuisines as $cuisine): ?>
-                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_type']); ?>" 
-                                        <?php echo $cuisine_filter === $cuisine['cuisine_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($cuisine['cuisine_type']); ?>
+                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_name']); ?>" 
+                                        <?php echo $cuisine_filter === $cuisine['cuisine_name'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -503,9 +502,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="dietary" class="filter-select">
                             <option value="">All Dietary</option>
                             <?php foreach ($dietary_types as $dietary): ?>
-                                <option value="<?php echo htmlspecialchars($dietary['dietary_type']); ?>" 
-                                        <?php echo $dietary_filter === $dietary['dietary_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($dietary['dietary_type']); ?>
+                                <option value="<?php echo htmlspecialchars($dietary['dietary_name']); ?>" 
+                                        <?php echo $dietary_filter === $dietary['dietary_name'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($dietary['dietary_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -566,13 +565,13 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                                 <div class="recipe-meta">
                                     <span class="meta-item">
                                         <i class="fas fa-globe"></i>
-                                        <?php echo htmlspecialchars($recipe['cuisine_type']); ?>
+                                        <?php echo htmlspecialchars($recipe['cuisine_name']); ?>
                                     </span>
                                     
-                                    <?php if ($recipe['dietary_type']): ?>
+                                    <?php if ($recipe['dietary_name']): ?>
                                         <span class="meta-item">
                                             <i class="fas fa-leaf"></i>
-                                            <?php echo htmlspecialchars($recipe['dietary_type']); ?>
+                                            <?php echo htmlspecialchars($recipe['dietary_name']); ?>
                                         </span>
                                     <?php endif; ?>
                                     
@@ -601,7 +600,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                                 <div class="recipe-footer">
                                     <span class="recipe-author">
                                         <i class="fas fa-user-circle"></i>
-                                        by <?php echo htmlspecialchars($recipe['first_name'] . ' ' . $recipe['last_name']); ?>
+                                        by <?php echo htmlspecialchars($recipe['author_name']); ?>
                                     </span>
                                     <span class="recipe-date">
                                         <?php echo date('M j, Y', strtotime($recipe['created_at'])); ?>
