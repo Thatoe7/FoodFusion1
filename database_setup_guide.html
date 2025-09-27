@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodFusion Database Setup Guide</title>
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
+    <style>
+        .guide-container {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .step-card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-medium);
+            padding: var(--space-8);
+            margin-bottom: var(--space-6);
+        }
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            color: var(--white);
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            margin-right: var(--space-4);
+        }
+        .code-block {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: var(--radius-md);
+            padding: var(--space-4);
+            font-family: monospace;
+            margin: var(--space-4) 0;
+            overflow-x: auto;
+        }
+        .alert {
+            padding: var(--space-4) var(--space-6);
+            border-radius: var(--radius-md);
+            margin: var(--space-4) 0;
+            border-left: 4px solid;
+        }
+        .alert-info {
+            background: #E3F2FD;
+            color: #1565C0;
+            border-color: #2196F3;
+        }
+        .alert-warning {
+            background: #FFF3E0;
+            color: #E65100;
+            border-color: #FF9800;
+        }
+        .alert-success {
+            background: #E8F5E8;
+            color: #2E7D32;
+            border-color: #4CAF50;
+        }
+        .action-buttons {
+            display: flex;
+            gap: var(--space-4);
+            flex-wrap: wrap;
+            margin: var(--space-6) 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="guide-container">
+        <h1>🍽️ FoodFusion Database Setup Guide</h1>
+        <p>Follow these steps to properly set up your FoodFusion database with database2.sql</p>
+
+        <!-- Step 1 -->
+        <div class="step-card">
+            <h2>
+                <span class="step-number">1</span>
+                Check Database Configuration
+            </h2>
+            <p>First, verify your database configuration in <code>includes/db_connect.php</code>:</p>
+            <div class="code-block">
+DB_HOST = 'localhost'<br>
+DB_USERNAME = 'root'<br>
+DB_PASSWORD = 'Thatoe'<br>
+DB_NAME = 'FoodFusion'
+            </div>
+            <div class="alert alert-info">
+                <strong>Note:</strong> Make sure these credentials match your MySQL server settings.
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card">
+            <h2>
+                <span class="step-number">2</span>
+                Test Database Connection
+            </h2>
+            <p>Click the button below to test your database connection:</p>
+            <div class="action-buttons">
+                <a href="test_connection.php" class="btn btn-primary">Test Connection</a>
+                <a href="db_status.php" class="btn btn-outline">View Database Status</a>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card">
+            <h2>
+                <span class="step-number">3</span>
+                Run Database Setup
+            </h2>
+            <p>If the connection test passes, run the database setup to create tables and insert sample data:</p>
+            <div class="action-buttons">
+                <a href="setup_database.php" class="btn btn-primary">Run Database Setup</a>
+            </div>
+            <div class="alert alert-warning">
+                <strong>Important:</strong> This will create all necessary tables and insert sample data. Make sure you have the correct database credentials before proceeding.
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="step-card">
+            <h2>
+                <span class="step-number">4</span>
+                Verify Setup
+            </h2>
+            <p>After running the setup, verify everything is working correctly:</p>
+            <div class="action-buttons">
+                <a href="db_status.php" class="btn btn-outline">Check Database Status</a>
+                <a href="index.php" class="btn btn-primary">Go to Website</a>
+            </div>
+        </div>
+
+        <!-- Troubleshooting -->
+        <div class="step-card">
+            <h2>🔧 Troubleshooting</h2>
+            
+            <h3>Common Issues and Solutions:</h3>
+            
+            <h4>1. "Database connection failed"</h4>
+            <ul>
+                <li>Check if MySQL server is running</li>
+                <li>Verify database credentials in <code>includes/db_connect.php</code></li>
+                <li>Ensure the database user has proper permissions</li>
+            </ul>
+
+            <h4>2. "Database doesn't exist"</h4>
+            <ul>
+                <li>The setup script will automatically create the database</li>
+                <li>Make sure your MySQL user has CREATE DATABASE privileges</li>
+            </ul>
+
+            <h4>3. "Access denied"</h4>
+            <ul>
+                <li>Check username and password in database configuration</li>
+                <li>Verify the user has access to the MySQL server</li>
+            </ul>
+
+            <h4>4. "Tables not found"</h4>
+            <ul>
+                <li>Run the database setup script</li>
+                <li>Check if the database2.sql file exists in the <code>db/</code> folder</li>
+            </ul>
+
+            <h4>5. "No sample data"</h4>
+            <ul>
+                <li>The setup script includes sample data insertion</li>
+                <li>If data is missing, re-run the setup script</li>
+            </ul>
+        </div>
+
+        <!-- Manual Setup -->
+        <div class="step-card">
+            <h2>📋 Manual Database Setup</h2>
+            <p>If the automated setup doesn't work, you can manually set up the database:</p>
+            
+            <h3>Option 1: Using phpMyAdmin</h3>
+            <ol>
+                <li>Open phpMyAdmin in your browser</li>
+                <li>Create a new database named "FoodFusion"</li>
+                <li>Import the <code>db/database2.sql</code> file</li>
+                <li>Run the sample data queries from the setup script</li>
+            </ol>
+
+            <h3>Option 2: Using MySQL Command Line</h3>
+            <div class="code-block">
+mysql -u root -p<br>
+CREATE DATABASE FoodFusion CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;<br>
+USE FoodFusion;<br>
+SOURCE /path/to/your/project/db/database2.sql;
+            </div>
+        </div>
+
+        <!-- Test Credentials -->
+        <div class="step-card">
+            <h2>🔑 Test Database Credentials</h2>
+            <p>After setup, you can test the website with these credentials:</p>
+            <div class="alert alert-success">
+                <strong>Test User:</strong><br>
+                Email: test@foodfusion.com<br>
+                Password: password123
+            </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="step-card">
+            <h2>🚀 Next Steps</h2>
+            <p>Once the database is set up successfully:</p>
+            <ol>
+                <li>Visit the <a href="index.php">FoodFusion homepage</a></li>
+                <li>Test user registration and login</li>
+                <li>Try creating a recipe</li>
+                <li>Post in the community section</li>
+                <li>Explore all the features</li>
+            </ol>
+            
+            <div class="action-buttons">
+                <a href="index.php" class="btn btn-primary">Go to FoodFusion</a>
+                <a href="auth/register.php" class="btn btn-outline">Create Account</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

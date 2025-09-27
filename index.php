@@ -3,7 +3,18 @@ require_once 'includes/session.php';
 require_once 'includes/db_connect.php';
 date_default_timezone_set('Asia/Yangon');
 
-$pdo = getDB();
+// Check database setup status
+$db_status = getDatabaseStatus();
+$db_setup_complete = isDatabaseSetup();
+
+// If database is not properly set up, show setup message
+if (!$db_setup_complete) {
+    $show_setup_message = true;
+} else {
+    $show_setup_message = false;
+    $pdo = getDB();
+}
+
 $user = getCurrentUser();
 $user_logged_in = isLoggedIn();
 
@@ -34,52 +45,60 @@ function total_minutes($prep, $cook) {
 }
 
 // Fetch dynamic content
-try {
-    // Featured recipes (latest)
-    $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
-        ORDER BY created_at DESC
-        LIMIT 6
-    ");
-    $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+if ($db_setup_complete) {
+    try {
+        // Featured recipes (latest)
+        $stmt = $pdo->query("
+            SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
+            FROM Recipes
+            ORDER BY created_at DESC
+            LIMIT 6
+        ");
+        $featuredRecipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Upcoming events
-    $stmt = $pdo->prepare("
-        SELECT event_id, title, description, event_date, image_url
-        FROM Events
-        WHERE event_date >= CURDATE()
-        ORDER BY event_date ASC
-        LIMIT 6
-    ");
-    $stmt->execute();
-    $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        // Upcoming events
+        $stmt = $pdo->prepare("
+            SELECT event_id, title, description, event_date, image_url
+            FROM Events
+            WHERE event_date >= CURDATE()
+            ORDER BY event_date ASC
+            LIMIT 6
+        ");
+        $stmt->execute();
+        $events = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Community highlights (latest with comments count)
-    $stmt = $pdo->query("
-        SELECT p.post_id, p.title, p.content, p.created_at,
-               u.first_name, u.last_name,
-               COUNT(c.comment_id) AS comments_count
-        FROM Community_Posts p
-        JOIN Users u ON u.user_id = p.user_id
-        LEFT JOIN Comments c ON c.post_id = p.post_id
-        GROUP BY p.post_id
-        ORDER BY p.created_at DESC
-        LIMIT 6
-    ");
-    $communityPosts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        // Community highlights (latest with comments count)
+        $stmt = $pdo->query("
+            SELECT p.post_id, p.title, p.content, p.created_at,
+                   u.first_name, u.last_name,
+                   COUNT(c.comment_id) AS comments_count
+            FROM Community_Posts p
+            JOIN Users u ON u.user_id = p.user_id
+            LEFT JOIN Comments c ON c.post_id = p.post_id
+            GROUP BY p.post_id
+            ORDER BY p.created_at DESC
+            LIMIT 6
+        ");
+        $communityPosts = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Stats for fun counters
-    $stats = [];
-    foreach (['Users','Recipes','Community_Posts','Comments'] as $tbl) {
-        $stats[$tbl] = (int)$pdo->query("SELECT COUNT(*) FROM {$tbl}")->fetchColumn();
+        // Stats for fun counters
+        $stats = [];
+        foreach (['Users','Recipes','Community_Posts','Comments'] as $tbl) {
+            $stats[$tbl] = (int)$pdo->query("SELECT COUNT(*) FROM {$tbl}")->fetchColumn();
+        }
+    } catch (Exception $e) {
+        // In production, log this
+        $featuredRecipes = $featuredRecipes ?? [];
+        $events = $events ?? [];
+        $communityPosts = $communityPosts ?? [];
+        $stats = $stats ?? ['Users'=>0,'Recipes'=>0,'Community_Posts'=>0,'Comments'=>0];
     }
-} catch (Exception $e) {
-    // In production, log this
-    $featuredRecipes = $featuredRecipes ?? [];
-    $events = $events ?? [];
-    $communityPosts = $communityPosts ?? [];
-    $stats = $stats ?? ['Users'=>0,'Recipes'=>0,'Community_Posts'=>0,'Comments'=>0];
+} else {
+    // Database not set up - use empty data
+    $featuredRecipes = [];
+    $events = [];
+    $communityPosts = [];
+    $stats = ['Users'=>0,'Recipes'=>0,'Community_Posts'=>0,'Comments'=>0];
 }
 
 // For JS to know login state
@@ -613,6 +632,23 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
 
     <!-- Navigation -->
     <?php require_once 'includes/header.php'; ?>
+
+    <?php if ($show_setup_message): ?>
+    <!-- Database Setup Message -->
+    <div style="background: linear-gradient(135deg, #FF9800, #F57C00); color: white; padding: var(--space-6); text-align: center; margin-bottom: var(--space-8);">
+        <div class="container">
+            <h2 style="margin-bottom: var(--space-4);">⚠️ Database Setup Required</h2>
+            <p style="margin-bottom: var(--space-6); font-size: var(--text-lg);">
+                Your FoodFusion database needs to be set up to use all features. Please run the database setup to get started.
+            </p>
+            <div style="display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap;">
+                <a href="database_setup_guide.html" class="btn" style="background: white; color: #FF9800; border: 2px solid white;">Setup Guide</a>
+                <a href="setup_database.php" class="btn" style="background: transparent; border: 2px solid white; color: white;">Run Setup</a>
+                <a href="db_status.php" class="btn" style="background: transparent; border: 2px solid white; color: white;">Check Status</a>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Hero Section -->
     <section class="hero">
