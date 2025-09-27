@@ -128,542 +128,465 @@ function getPostComments($post_id) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community - FoodFusion</title>
+    <meta name="description" content="Join our vibrant community of food enthusiasts. Share recipes, ask questions, and connect with fellow cooks from around the world.">
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Jevelin Theme CSS -->
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff;
-            --error-color: #e74c3c;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* Page-specific styles */
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
-            line-height: 1.6;
             padding-top: 80px;
         }
-
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--primary-text);
-            border: 2px solid var(--divider-color);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        /* Community Specific Styles */
+        
+        /* Community Header */
         .community-header {
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            padding: 3rem 0;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            padding: var(--space-16) 0;
             text-align: center;
+            position: relative;
+            overflow: hidden;
         }
-
-        .community-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 2rem;
+        
+        .community-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23e9ecef" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.5;
         }
-
+        
         .community-header h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.5rem;
+            font-size: var(--text-4xl);
             font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-color) 100%);
+            margin-bottom: var(--space-4);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-color) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            position: relative;
+            z-index: 1;
         }
-
+        
         .community-header p {
-            font-size: 1.1rem;
-            color: var(--secondary-text);
+            font-size: var(--text-xl);
+            color: var(--text-secondary);
             max-width: 600px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
-
+        
         /* Main Content Layout */
         .community-main {
-            padding: 3rem 0;
+            padding: var(--space-16) 0;
         }
-
+        
         .community-layout {
             display: grid;
             grid-template-columns: 1fr 350px;
-            gap: 3rem;
+            gap: var(--space-12);
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--space-6);
         }
-
+        
         .posts-section {
             flex: 1;
         }
-
+        
         .sidebar {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
+            box-shadow: 0 4px 20px var(--shadow-light);
             height: fit-content;
             position: sticky;
             top: 100px;
         }
-
+        
         /* Create Post Form */
         .create-post-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            margin-bottom: 2rem;
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
+            box-shadow: 0 4px 20px var(--shadow-light);
+            margin-bottom: var(--space-8);
         }
-
+        
         .create-post-header {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: var(--space-4);
+            margin-bottom: var(--space-6);
         }
-
+        
         .create-post-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-full);
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
+            font-size: var(--text-lg);
         }
-
+        
         .form-group {
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--space-6);
         }
-
+        
         .form-group label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--space-2);
             font-weight: 500;
-            color: var(--primary-text);
+            color: var(--text-primary);
         }
-
+        
         .form-input {
             width: 100%;
-            padding: 0.75rem;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: var(--transition);
+            padding: var(--space-3) var(--space-4);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            transition: var(--transition-fast);
             font-family: inherit;
         }
-
+        
         .form-input:focus {
             outline: none;
             border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
         }
-
+        
         .form-textarea {
             min-height: 120px;
             resize: vertical;
         }
-
+        
         /* Post Cards */
         .post-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            margin-bottom: 2rem;
-            transition: var(--transition);
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
+            box-shadow: 0 4px 20px var(--shadow-light);
+            margin-bottom: var(--space-8);
+            transition: var(--transition-normal);
         }
-
+        
         .post-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px var(--shadow-medium);
         }
-
+        
         .post-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--space-6);
         }
-
+        
         .post-author-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: var(--space-4);
         }
-
+        
         .post-avatar {
             width: 50px;
             height: 50px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 1.1rem;
+            font-size: var(--text-lg);
         }
-
+        
         .author-details h4 {
             font-weight: 600;
-            margin-bottom: 0.2rem;
+            margin-bottom: var(--space-1);
+            color: var(--text-primary);
         }
-
+        
         .post-time {
-            color: var(--secondary-text);
-            font-size: 0.9rem;
+            color: var(--text-light);
+            font-size: var(--text-sm);
         }
-
+        
         .post-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
+            font-size: var(--text-xl);
             font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--primary-text);
+            margin-bottom: var(--space-4);
+            color: var(--text-primary);
         }
-
+        
         .post-content {
-            color: var(--secondary-text);
+            color: var(--text-secondary);
             line-height: 1.7;
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--space-6);
         }
-
+        
         .post-actions {
             display: flex;
             align-items: center;
-            gap: 2rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--divider-color);
+            gap: var(--space-8);
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--border-light);
         }
-
+        
         .action-btn {
             background: none;
             border: none;
-            color: var(--secondary-text);
+            color: var(--text-secondary);
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
-            transition: var(--transition);
-            padding: 0.5rem 0;
+            gap: var(--space-2);
+            font-size: var(--text-sm);
+            transition: var(--transition-fast);
+            padding: var(--space-2) 0;
         }
-
+        
         .action-btn:hover {
             color: var(--accent-color);
         }
-
+        
         .action-btn.active {
             color: var(--accent-color);
         }
-
+        
         /* Comments Section */
         .comments-section {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--divider-color);
+            margin-top: var(--space-6);
+            padding-top: var(--space-6);
+            border-top: 1px solid var(--border-light);
             display: none;
         }
-
+        
         .comments-section.show {
             display: block;
         }
-
+        
         .comment-form {
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--space-6);
         }
-
+        
         .comment-input {
             width: 100%;
-            padding: 0.75rem;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
+            padding: var(--space-3) var(--space-4);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
             resize: vertical;
             min-height: 80px;
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--space-2);
         }
-
+        
         .comment-input:focus {
             outline: none;
             border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
         }
-
+        
         .comment-item {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
         }
-
+        
         .comment-header {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.5rem;
+            gap: var(--space-3);
+            margin-bottom: var(--space-2);
         }
-
+        
         .comment-avatar {
             width: 30px;
             height: 30px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: var(--text-xs);
         }
-
+        
         .comment-author {
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: var(--text-sm);
+            color: var(--text-primary);
         }
-
+        
         .comment-time {
-            color: var(--secondary-text);
-            font-size: 0.8rem;
+            color: var(--text-light);
+            font-size: var(--text-xs);
         }
-
+        
         .comment-text {
-            color: var(--primary-text);
-            font-size: 0.9rem;
+            color: var(--text-primary);
+            font-size: var(--text-sm);
             line-height: 1.5;
         }
-
+        
         /* Sidebar Styles */
         .sidebar h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.2rem;
+            font-size: var(--text-lg);
             font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--primary-text);
+            margin-bottom: var(--space-4);
+            color: var(--text-primary);
         }
-
+        
         .community-stats {
-            margin-bottom: 2rem;
+            margin-bottom: var(--space-8);
         }
-
+        
         .stat-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--divider-color);
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--border-light);
         }
-
+        
         .stat-item:last-child {
             border-bottom: none;
         }
-
+        
         .stat-label {
-            color: var(--secondary-text);
-            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
         }
-
+        
         .stat-value {
             font-weight: 600;
             color: var(--accent-color);
         }
-
+        
         .trending-topics {
-            margin-bottom: 2rem;
+            margin-bottom: var(--space-8);
         }
-
+        
         .topic-tag {
             display: inline-block;
-            background: #f8f9fa;
-            color: var(--secondary-text);
-            padding: 0.4rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            margin: 0.2rem;
-            transition: var(--transition);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            margin: var(--space-1);
+            transition: var(--transition-fast);
             cursor: pointer;
         }
-
+        
         .topic-tag:hover {
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
         }
-
+        
         /* Alert Messages */
         .alert {
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            margin-bottom: var(--space-4);
             font-weight: 500;
         }
-
+        
         .alert-success {
             background: #d4edda;
             color: #155724;
             border: 1px solid #c3e6cb;
         }
-
+        
         .alert-error {
             background: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
         }
-
+        
         /* Login Prompt */
         .login-prompt {
-            background: linear-gradient(135deg, var(--accent-color), var(--hover-color));
-            color: white;
-            padding: 3rem;
-            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            color: var(--white);
+            padding: var(--space-12);
+            border-radius: var(--radius-2xl);
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: var(--space-8);
         }
-
+        
         .login-prompt h2 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-4);
         }
-
+        
         .login-prompt p {
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--space-6);
             opacity: 0.9;
         }
-
+        
         .login-prompt .btn {
-            background: white;
+            background: var(--white);
             color: var(--accent-color);
             font-weight: 600;
         }
-
+        
         .login-prompt .btn:hover {
-            background: #f8f9fa;
+            background: var(--bg-secondary);
             transform: translateY(-2px);
         }
-
+        
         /* Empty State */
         .empty-state {
             text-align: center;
-            padding: 3rem;
-            color: var(--secondary-text);
+            padding: var(--space-12);
+            color: var(--text-secondary);
         }
-
+        
         .empty-state i {
-            font-size: 4rem;
-            margin-bottom: 1rem;
-            color: var(--divider-color);
+            font-size: var(--text-5xl);
+            margin-bottom: var(--space-4);
+            color: var(--text-light);
         }
-
+        
         /* Responsive Design */
         @media (max-width: 768px) {
-            .nav-menu {
-                display: none;
-            }
-
             .community-layout {
                 grid-template-columns: 1fr;
-                gap: 2rem;
+                gap: var(--space-8);
             }
-
+            
             .sidebar {
                 order: -1;
                 position: static;
             }
-
+            
             .community-header h1 {
-                font-size: 2rem;
+                font-size: var(--text-3xl);
             }
-
+            
             .post-header {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 1rem;
+                gap: var(--space-4);
             }
-
+            
             .post-actions {
                 flex-wrap: wrap;
-            }
-        }
-
-        /* Loading Animation */
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: var(--secondary-text);
-        }
-
-        .loading i {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Fade in animation for posts */
-        .post-card {
-            animation: fadeInUp 0.5s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
             }
         }
     </style>
@@ -674,7 +597,7 @@ function getPostComments($post_id) {
 
     <!-- Community Header -->
     <section class="community-header">
-        <div class="community-container">
+        <div class="container">
             <h1>Community Cookbook</h1>
             <p>Share your culinary adventures, discover new recipes, and connect with fellow food enthusiasts from around the world.</p>
         </div>
@@ -706,7 +629,7 @@ function getPostComments($post_id) {
                             </div>
                             <div>
                                 <h3>Share with the Community</h3>
-                                <p style="color: var(--secondary-text); font-size: 0.9rem;">What's cooking, <?php echo htmlspecialchars($user['first_name']); ?>?</p>
+                                <p style="color: var(--text-secondary); font-size: var(--text-sm);">What's cooking, <?php echo htmlspecialchars($user['first_name']); ?>?</p>
                             </div>
                         </div>
 
@@ -733,7 +656,7 @@ function getPostComments($post_id) {
                     <div class="login-prompt">
                         <h2>Join the Conversation!</h2>
                         <p>Sign up to share your recipes, ask questions, and connect with our amazing community of food lovers.</p>
-                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <div class="flex gap-4 justify-center">
                             <a href="auth/register.php" class="btn">Join Community</a>
                             <a href="auth/login.php" class="btn" style="background: transparent; border: 2px solid white; color: white;">Login</a>
                         </div>
@@ -744,7 +667,7 @@ function getPostComments($post_id) {
                 <div class="posts-container">
                     <?php if (empty($community_posts)): ?>
                         <div class="empty-state">
-                            <i class="fas fa-comments"></i>
+                            <i class="fas fa-comments" style="font-size: 3rem; color: var(--text-secondary); margin-bottom: var(--space-4);"></i>
                             <h3>No posts yet</h3>
                             <p>Be the first to share something with the community!</p>
                         </div>
@@ -763,7 +686,7 @@ function getPostComments($post_id) {
                                     </div>
                                 </div>
 
-                                <h2 class="post-title"><?php echo htmlspecialchars($post['title']); ?></h2>
+                                <h3 class="post-title"><?php echo htmlspecialchars($post['title']); ?></h3>
                                 <div class="post-content">
                                     <?php echo nl2br(htmlspecialchars($post['content'])); ?>
                                 </div>
@@ -835,7 +758,7 @@ function getPostComments($post_id) {
 
                 <!-- Load More Button -->
                 <?php if (count($community_posts) >= 10): ?>
-                    <div style="text-align: center; margin-top: 2rem;">
+                    <div class="text-center mt-8">
                         <button class="btn btn-outline" onclick="loadMorePosts()">
                             <i class="fas fa-plus"></i> Load More Posts
                         </button>
