@@ -6,10 +6,10 @@ require_once 'includes/db_connect.php';
 $user = getCurrentUser();
 $user_logged_in = isLoggedIn();
 
-// Get recipe ID from URL
-$recipe_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+// Get recipe slug from URL
+$recipe_slug = $_GET['slug'] ?? '';
 
-if (!$recipe_id) {
+if (empty($recipe_slug)) {
     header('Location: recipes.php');
     exit();
 }
@@ -18,22 +18,25 @@ if (!$recipe_id) {
 $pdo = getDB();
 
 try {
-    // Get recipe details with author information
-    $recipe_query = "SELECT r.*, u.first_name, u.last_name 
-                     FROM Recipes r 
-                     LEFT JOIN Users u ON r.user_id = u.user_id 
-                     WHERE r.recipe_id = ?";
+    // Get recipe details from the summary view
+    $recipe_query = "SELECT * FROM Recipe_Summary WHERE slug = ?";
     $stmt = $pdo->prepare($recipe_query);
-    $stmt->execute([$recipe_id]);
+    $stmt->execute([$recipe_slug]);
     $recipe = $stmt->fetch();
 
     if (!$recipe) {
         header('Location: recipes.php');
         exit();
     }
+    
+    $recipe_id = $recipe['recipe_id'];
 
-    // Get recipe ingredients
-    $ingredients_query = "SELECT * FROM Recipe_Ingredients WHERE recipe_id = ? ORDER BY ingredient_id";
+    // Get recipe ingredients with names from the Ingredients table
+    $ingredients_query = "SELECT ri.*, i.ingredient_name 
+                          FROM Recipe_Ingredients ri
+                          JOIN Ingredients i ON ri.ingredient_id = i.ingredient_id
+                          WHERE ri.recipe_id = ? 
+                          ORDER BY ri.ingredient_order";
     $stmt = $pdo->prepare($ingredients_query);
     $stmt->execute([$recipe_id]);
     $ingredients = $stmt->fetchAll();
@@ -487,11 +490,11 @@ try {
                     <p class="recipe-description"><?php echo htmlspecialchars($recipe['description']); ?></p>
 
                     <div class="recipe-meta-grid">
-                        <?php if ($recipe['cuisine_type']): ?>
+                        <?php if ($recipe['cuisine_name']): ?>
                         <div class="meta-card">
                             <div class="meta-icon"><i class="fas fa-globe"></i></div>
                             <div class="meta-label">Cuisine</div>
-                            <div class="meta-value"><?php echo htmlspecialchars($recipe['cuisine_type']); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars($recipe['cuisine_name']); ?></div>
                         </div>
                         <?php endif; ?>
 
@@ -527,11 +530,11 @@ try {
                         </div>
                         <?php endif; ?>
 
-                        <?php if ($recipe['dietary_type']): ?>
+                        <?php if ($recipe['dietary_name']): ?>
                         <div class="meta-card">
                             <div class="meta-icon"><i class="fas fa-leaf"></i></div>
                             <div class="meta-label">Dietary</div>
-                            <div class="meta-value"><?php echo htmlspecialchars($recipe['dietary_type']); ?></div>
+                            <div class="meta-value"><?php echo htmlspecialchars($recipe['dietary_name']); ?></div>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -539,10 +542,10 @@ try {
 
                 <div class="recipe-author">
                     <div class="author-avatar">
-                        <?php echo strtoupper(substr($recipe['first_name'], 0, 1)); ?>
+                        <?php echo strtoupper(substr($recipe['author_name'], 0, 1)); ?>
                     </div>
                     <div class="author-name">
-                        <?php echo htmlspecialchars($recipe['first_name'] . ' ' . $recipe['last_name']); ?>
+                        <?php echo htmlspecialchars($recipe['author_name']); ?>
                     </div>
                     <div class="author-date">
                         Created on <?php echo date('F j, Y', strtotime($recipe['created_at'])); ?>
@@ -570,8 +573,11 @@ try {
                                     <i class="fas fa-check" style="display: none;"></i>
                                 </div>
                                 <div class="ingredient-text">
-                                    <span class="ingredient-quantity"><?php echo htmlspecialchars($ingredient['quantity']); ?></span>
+                                    <span class="ingredient-quantity"><?php echo htmlspecialchars($ingredient['quantity'] . ' ' . $ingredient['unit']); ?></span>
                                     <?php echo htmlspecialchars($ingredient['ingredient_name']); ?>
+                                    <?php if (!empty($ingredient['preparation_notes'])): ?>
+                                        <em>(<?php echo htmlspecialchars($ingredient['preparation_notes']); ?>)</em>
+                                    <?php endif; ?>
                                 </div>
                             </li>
                         <?php endforeach; ?>

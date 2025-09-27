@@ -27,7 +27,7 @@ function startSecureSession() {
 
 // Check if user is logged in
 function isLoggedIn() {
-    return isset($_SESSION['user_id']) && isset($_SESSION['user_email']);
+    return isset($_SESSION['user_id']) && isset($_SESSION['user_email']) && isset($_SESSION['username']);
 }
 
 // Get current user data
@@ -40,8 +40,11 @@ function getCurrentUser() {
         'user_id' => $_SESSION['user_id'],
         'first_name' => $_SESSION['first_name'] ?? '',
         'last_name' => $_SESSION['last_name'] ?? '',
+        'username' => $_SESSION['username'] ?? '',
         'email' => $_SESSION['user_email'],
-        'role' => $_SESSION['user_role'] ?? 'user'
+        'role' => $_SESSION['user_role'] ?? 'user',
+        'profile_image' => $_SESSION['profile_image'] ?? null,
+        'bio' => $_SESSION['bio'] ?? ''
     ];
 }
 
@@ -51,7 +54,10 @@ function loginUser($userData) {
     $_SESSION['user_email'] = $userData['email'];
     $_SESSION['first_name'] = $userData['first_name'];
     $_SESSION['last_name'] = $userData['last_name'];
+    $_SESSION['username'] = $userData['username'];
     $_SESSION['user_role'] = $userData['role'];
+    $_SESSION['profile_image'] = $userData['profile_image'];
+    $_SESSION['bio'] = $userData['bio'];
     $_SESSION['login_time'] = time();
     
     // Regenerate session ID for security

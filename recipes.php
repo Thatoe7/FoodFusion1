@@ -13,27 +13,33 @@ $pdo = getDB();
 $search = $_GET['search'] ?? '';
 $cuisine_filter = $_GET['cuisine'] ?? '';
 $dietary_filter = $_GET['dietary'] ?? '';
+$category_filter = $_GET['category'] ?? '';
 $difficulty_filter = $_GET['difficulty'] ?? '';
 $sort_by = $_GET['sort'] ?? 'created_at';
 
-// Build SQL query with filters
+// Build SQL query with filters from the Recipe_Summary view
 $where_conditions = [];
 $params = [];
 
 if (!empty($search)) {
-    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_type LIKE ?)";
+    $where_conditions[] = "(title LIKE ? OR description LIKE ? OR cuisine_name LIKE ?)";
     $search_term = "%$search%";
     $params = array_merge($params, [$search_term, $search_term, $search_term]);
 }
 
 if (!empty($cuisine_filter)) {
-    $where_conditions[] = "cuisine_type = ?";
+    $where_conditions[] = "cuisine_name = (SELECT cuisine_name FROM Cuisine_Types WHERE cuisine_id = ?)";
     $params[] = $cuisine_filter;
 }
 
 if (!empty($dietary_filter)) {
-    $where_conditions[] = "dietary_type = ?";
+    $where_conditions[] = "dietary_name = (SELECT dietary_name FROM Dietary_Types WHERE dietary_id = ?)";
     $params[] = $dietary_filter;
+}
+
+if (!empty($category_filter)) {
+    $where_conditions[] = "category_name = (SELECT category_name FROM Recipe_Categories WHERE category_id = ?)";
+    $params[] = $category_filter;
 }
 
 if (!empty($difficulty_filter)) {
@@ -42,21 +48,19 @@ if (!empty($difficulty_filter)) {
 }
 
 // Valid sort options
-$valid_sorts = ['created_at', 'title', 'difficulty', 'prep_time'];
+$valid_sorts = ['created_at', 'title', 'difficulty', 'prep_time', 'total_time', 'average_rating', 'view_count'];
 if (!in_array($sort_by, $valid_sorts)) {
     $sort_by = 'created_at';
 }
 
 // Build final query
-$base_query = "SELECT r.*, u.first_name, u.last_name 
-               FROM Recipes r 
-               LEFT JOIN Users u ON r.user_id = u.user_id";
+$base_query = "SELECT * FROM Recipe_Summary";
 
 if (!empty($where_conditions)) {
     $base_query .= " WHERE " . implode(" AND ", $where_conditions);
 }
 
-$base_query .= " ORDER BY r.$sort_by DESC";
+$base_query .= " ORDER BY $sort_by DESC";
 
 // Execute query
 $stmt = $pdo->prepare($base_query);
@@ -64,8 +68,9 @@ $stmt->execute($params);
 $recipes = $stmt->fetchAll();
 
 // Get unique values for filter dropdowns
-$cuisines = $pdo->query("SELECT DISTINCT cuisine_type FROM Recipes WHERE cuisine_type IS NOT NULL ORDER BY cuisine_type")->fetchAll();
-$dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE dietary_type IS NOT NULL ORDER BY dietary_type")->fetchAll();
+$cuisines = $pdo->query("SELECT * FROM Cuisine_Types ORDER BY cuisine_name")->fetchAll();
+$dietary_types = $pdo->query("SELECT * FROM Dietary_Types ORDER BY dietary_name")->fetchAll();
+$categories = $pdo->query("SELECT * FROM Recipe_Categories ORDER BY category_name")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -84,11 +89,11 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     
     <style>
         :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
+            --primary-bg: #FAFBFC;
+            --primary-text: #2C3E50;
+            --secondary-text: #7F8C8D;
+            --accent-color: #6C5CE7;
+            --hover-color: #A29BFE;
             --divider-color: #E0E0E0;
             --card-shadow: rgba(0, 0, 0, 0.05);
             --transition: all 0.3s ease;
@@ -493,9 +498,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="cuisine" class="filter-select">
                             <option value="">All Cuisines</option>
                             <?php foreach ($cuisines as $cuisine): ?>
-                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_type']); ?>" 
-                                        <?php echo $cuisine_filter === $cuisine['cuisine_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($cuisine['cuisine_type']); ?>
+                                <option value="<?php echo htmlspecialchars($cuisine['cuisine_id']); ?>" 
+                                        <?php echo $cuisine_filter == $cuisine['cuisine_id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -503,9 +508,19 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                         <select name="dietary" class="filter-select">
                             <option value="">All Dietary</option>
                             <?php foreach ($dietary_types as $dietary): ?>
-                                <option value="<?php echo htmlspecialchars($dietary['dietary_type']); ?>" 
-                                        <?php echo $dietary_filter === $dietary['dietary_type'] ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($dietary['dietary_type']); ?>
+                                <option value="<?php echo htmlspecialchars($dietary['dietary_id']); ?>" 
+                                        <?php echo $dietary_filter == $dietary['dietary_id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($dietary['dietary_name']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+
+                        <select name="category" class="filter-select">
+                            <option value="">All Categories</option>
+                            <?php foreach ($categories as $category): ?>
+                                <option value="<?php echo htmlspecialchars($category['category_id']); ?>" 
+                                        <?php echo $category_filter == $category['category_id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($category['category_name']); ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
@@ -522,6 +537,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                             <option value="title" <?php echo $sort_by === 'title' ? 'selected' : ''; ?>>Alphabetical</option>
                             <option value="difficulty" <?php echo $sort_by === 'difficulty' ? 'selected' : ''; ?>>By Difficulty</option>
                             <option value="prep_time" <?php echo $sort_by === 'prep_time' ? 'selected' : ''; ?>>By Prep Time</option>
+                            <option value="total_time" <?php echo $sort_by === 'total_time' ? 'selected' : ''; ?>>By Total Time</option>
+                            <option value="average_rating" <?php echo $sort_by === 'average_rating' ? 'selected' : ''; ?>>By Rating</option>
+                            <option value="view_count" <?php echo $sort_by === 'view_count' ? 'selected' : ''; ?>>By Views</option>
                         </select>
                     </div>
                 </div>
@@ -555,7 +573,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
             <?php if (count($recipes) > 0): ?>
                 <div class="recipe-grid" id="recipe-grid">
                     <?php foreach ($recipes as $recipe): ?>
-                        <div class="recipe-card" onclick="viewRecipe(<?php echo $recipe['recipe_id']; ?>)">
+                        <div class="recipe-card" onclick="viewRecipe('<?php echo $recipe['slug']; ?>')">
                             <div class="recipe-image">
                                 <img src="<?php echo htmlspecialchars($recipe['image_url'] ?? 'images/placeholder-recipe.jpg'); ?>" alt="<?php echo htmlspecialchars($recipe['title']); ?>" style="width:100%;height:100%;object-fit:cover;">
                             </div>
@@ -566,13 +584,13 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                                 <div class="recipe-meta">
                                     <span class="meta-item">
                                         <i class="fas fa-globe"></i>
-                                        <?php echo htmlspecialchars($recipe['cuisine_type']); ?>
+                                        <?php echo htmlspecialchars($recipe['cuisine_name']); ?>
                                     </span>
                                     
-                                    <?php if ($recipe['dietary_type']): ?>
+                                    <?php if ($recipe['dietary_name']): ?>
                                         <span class="meta-item">
                                             <i class="fas fa-leaf"></i>
-                                            <?php echo htmlspecialchars($recipe['dietary_type']); ?>
+                                            <?php echo htmlspecialchars($recipe['dietary_name']); ?>
                                         </span>
                                     <?php endif; ?>
                                     
@@ -601,7 +619,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                                 <div class="recipe-footer">
                                     <span class="recipe-author">
                                         <i class="fas fa-user-circle"></i>
-                                        by <?php echo htmlspecialchars($recipe['first_name'] . ' ' . $recipe['last_name']); ?>
+                                        by <?php echo htmlspecialchars($recipe['author_name']); ?>
                                     </span>
                                     <span class="recipe-date">
                                         <?php echo date('M j, Y', strtotime($recipe['created_at'])); ?>
@@ -647,8 +665,8 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
         }
 
         // View recipe function
-        function viewRecipe(recipeId) {
-            window.location.href = `recipe-detail.php?id=${recipeId}`;
+        function viewRecipe(slug) {
+            window.location.href = `recipe-detail.php?slug=${slug}`;
         }
 
         // Profile dropdown toggle

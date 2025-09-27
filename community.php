@@ -21,7 +21,7 @@ $user_logged_in = isLoggedIn();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['create_post']) && $user_logged_in) {
     try {
         $pdo = getDB();
-        $stmt = $pdo->prepare("INSERT INTO Community_Posts (user_id, title, content) VALUES (?, ?, ?)");
+        $stmt = $pdo->prepare("INSERT INTO Community_Posts (user_id, title, content, is_published) VALUES (?, ?, ?, TRUE)");
         $stmt->execute([
             $user['user_id'],
             trim($_POST['post_title']),
@@ -61,25 +61,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_comment']) && $us
 // Fetch community posts with user information
 try {
     $pdo = getDB();
+    // Pagination and search/sort
+    $page = max(1, (int)($_GET['page'] ?? 1));
+    $limit = 10;
+    $offset = ($page - 1) * $limit;
+    $q = trim($_GET['q'] ?? '');
+    $sort = $_GET['sort'] ?? 'newest'; // newest | most_commented
+
+    $whereSql = "WHERE cp.is_published = TRUE";
+    $params = [];
+    if ($q !== '') {
+        $whereSql .= " AND (cp.title LIKE ? OR cp.content LIKE ?)";
+        $like = "%$q%";
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    // Sorting
+    if ($sort === 'most_commented') {
+        $orderSql = "ORDER BY (SELECT COUNT(*) FROM Comments c WHERE c.post_id = cp.post_id) DESC, cp.created_at DESC";
+    } else {
+        $orderSql = "ORDER BY cp.created_at DESC";
+    }
+ 
     $posts_query = "
         SELECT 
             cp.post_id,
             cp.title,
             cp.content,
             cp.created_at,
+            cp.image_url,
             u.first_name,
             u.last_name,
-            (SELECT COUNT(*) FROM Comments c WHERE c.post_id = cp.post_id) as comment_count,
-            (SELECT COUNT(*) FROM Post_Likes pl WHERE pl.post_id = cp.post_id) as like_count,
-            (SELECT COUNT(*) FROM Post_Likes pl WHERE pl.post_id = cp.post_id AND pl.user_id = ?) as user_liked
+            (SELECT COUNT(*) FROM Comments c WHERE c.post_id = cp.post_id) as comment_count
         FROM Community_Posts cp
         JOIN Users u ON cp.user_id = u.user_id
-        ORDER BY cp.created_at DESC
-        LIMIT 10
+        $whereSql
+        $orderSql
+        LIMIT $limit OFFSET $offset
     ";
-    
     $posts_stmt = $pdo->prepare($posts_query);
-    $posts_stmt->execute([$user ? $user['user_id'] : 0]);
+    $posts_stmt->execute($params);
     $community_posts = $posts_stmt->fetchAll();
     
 } catch (Exception $e) {
@@ -135,111 +157,112 @@ function getPostComments($post_id) {
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
+    <link rel="stylesheet" href="assets/css/header.css">
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff;
-            --error-color: #e74c3c;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* Additional Community-specific styles */
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
-            line-height: 1.6;
             padding-top: 80px;
         }
 
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--primary-text);
-            border: 2px solid var(--divider-color);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        /* Community Specific Styles */
+        /* Community Header */
         .community-header {
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
-            padding: 3rem 0;
+            background: var(--gradient-soft);
+            padding: var(--spacing-3xl) 0;
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .community-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%236C5CE7" fill-opacity="0.03"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+            z-index: 0;
         }
 
         .community-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--spacing-xl);
+            position: relative;
+            z-index: 1;
         }
 
         .community-header h1 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.5rem;
+            font-family: var(--font-heading);
+            font-size: 3rem;
             font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-color) 100%);
+            margin-bottom: var(--spacing-lg);
+            background: var(--gradient-accent);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
         .community-header p {
-            font-size: 1.1rem;
+            font-size: 1.2rem;
             color: var(--secondary-text);
             max-width: 600px;
-            margin: 0 auto;
+            margin: 0 auto var(--spacing-xl);
         }
 
-        /* Main Content Layout */
+        /* Search and Filter Bar */
+        .search-filter-bar {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: var(--spacing-xl);
+        }
+
+        .search-input {
+            min-width: 300px;
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: 2px solid var(--divider-color);
+            border-radius: var(--border-radius-lg);
+            font-size: 1rem;
+            background: var(--white);
+            transition: var(--transition);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+        }
+
+        .filter-select {
+            padding: var(--spacing-md) var(--spacing-lg);
+            border: 2px solid var(--divider-color);
+            border-radius: var(--border-radius-lg);
+            background: var(--white);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        /* Main Layout */
         .community-main {
-            padding: 3rem 0;
+            padding: var(--spacing-3xl) 0;
         }
 
         .community-layout {
             display: grid;
             grid-template-columns: 1fr 350px;
-            gap: 3rem;
+            gap: var(--spacing-3xl);
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--spacing-xl);
         }
 
         .posts-section {
@@ -247,118 +270,100 @@ function getPostComments($post_id) {
         }
 
         .sidebar {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--card-shadow);
             height: fit-content;
             position: sticky;
             top: 100px;
+            border: 1px solid var(--divider-color);
         }
 
-        /* Create Post Form */
+        /* Create Post Card */
         .create-post-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            margin-bottom: 2rem;
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--card-shadow);
+            margin-bottom: var(--spacing-xl);
+            border: 1px solid var(--divider-color);
+            transition: var(--transition);
+        }
+
+        .create-post-card:hover {
+            box-shadow: var(--card-shadow-hover);
         }
 
         .create-post-header {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
         }
 
         .create-post-avatar {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
-            background: var(--accent-color);
-            color: white;
+            background: var(--gradient-accent);
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-        }
-
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 0.5rem;
-            font-weight: 500;
-            color: var(--primary-text);
-        }
-
-        .form-input {
-            width: 100%;
-            padding: 0.75rem;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: var(--transition);
-            font-family: inherit;
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-
-        .form-textarea {
-            min-height: 120px;
-            resize: vertical;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
         }
 
         /* Post Cards */
         .post-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            margin-bottom: 2rem;
+            background: var(--white);
+            border-radius: var(--border-radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--card-shadow);
+            margin-bottom: var(--spacing-xl);
             transition: var(--transition);
+            border: 1px solid var(--divider-color);
+            animation: fadeInUp 0.6s ease-out;
         }
 
         .post-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+            box-shadow: var(--card-shadow-hover);
         }
 
         .post-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--spacing-lg);
         }
 
         .post-author-info {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: var(--spacing-lg);
         }
 
         .post-avatar {
             width: 50px;
             height: 50px;
             border-radius: 50%;
-            background: var(--accent-color);
-            color: white;
+            background: var(--gradient-accent);
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
             font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
         }
 
         .author-details h4 {
             font-weight: 600;
-            margin-bottom: 0.2rem;
+            margin-bottom: var(--spacing-xs);
+            color: var(--primary-text);
         }
 
         .post-time {
@@ -367,24 +372,25 @@ function getPostComments($post_id) {
         }
 
         .post-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: var(--spacing-lg);
             color: var(--primary-text);
+            line-height: 1.3;
         }
 
         .post-content {
             color: var(--secondary-text);
             line-height: 1.7;
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--spacing-xl);
         }
 
         .post-actions {
             display: flex;
             align-items: center;
-            gap: 2rem;
-            padding-top: 1rem;
+            gap: var(--spacing-xl);
+            padding-top: var(--spacing-lg);
             border-top: 1px solid var(--divider-color);
         }
 
@@ -395,14 +401,16 @@ function getPostComments($post_id) {
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: var(--spacing-sm);
             font-size: 0.9rem;
             transition: var(--transition);
-            padding: 0.5rem 0;
+            padding: var(--spacing-sm) 0;
+            border-radius: var(--border-radius);
         }
 
         .action-btn:hover {
             color: var(--accent-color);
+            background: var(--hover-bg);
         }
 
         .action-btn.active {
@@ -411,96 +419,105 @@ function getPostComments($post_id) {
 
         /* Comments Section */
         .comments-section {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-xl);
             border-top: 1px solid var(--divider-color);
             display: none;
         }
 
         .comments-section.show {
             display: block;
+            animation: fadeIn 0.4s ease-out;
         }
 
         .comment-form {
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--spacing-xl);
         }
 
         .comment-input {
             width: 100%;
-            padding: 0.75rem;
+            padding: var(--spacing-md);
             border: 2px solid var(--divider-color);
-            border-radius: 8px;
+            border-radius: var(--border-radius-lg);
             resize: vertical;
-            min-height: 80px;
-            margin-bottom: 0.5rem;
+            min-height: 100px;
+            margin-bottom: var(--spacing-md);
+            font-family: var(--font-primary);
+            transition: var(--transition);
         }
 
         .comment-input:focus {
             outline: none;
             border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
         }
 
         .comment-item {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 1rem;
-            margin-bottom: 1rem;
+            background: var(--light-gray);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+            border: 1px solid var(--divider-color);
         }
 
         .comment-header {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.5rem;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-sm);
         }
 
         .comment-avatar {
-            width: 30px;
-            height: 30px;
+            width: 35px;
+            height: 35px;
             border-radius: 50%;
-            background: var(--accent-color);
-            color: white;
+            background: var(--gradient-accent);
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.9rem;
         }
 
         .comment-author {
             font-weight: 600;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
+            color: var(--primary-text);
         }
 
         .comment-time {
             color: var(--secondary-text);
-            font-size: 0.8rem;
+            font-size: 0.85rem;
         }
 
         .comment-text {
             color: var(--primary-text);
-            font-size: 0.9rem;
-            line-height: 1.5;
+            font-size: 0.95rem;
+            line-height: 1.6;
         }
 
         /* Sidebar Styles */
         .sidebar h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.2rem;
+            font-family: var(--font-heading);
+            font-size: 1.3rem;
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: var(--spacing-lg);
             color: var(--primary-text);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
         }
 
         .community-stats {
-            margin-bottom: 2rem;
+            margin-bottom: var(--spacing-xl);
         }
 
         .stat-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 0.75rem 0;
+            padding: var(--spacing-md) 0;
             border-bottom: 1px solid var(--divider-color);
         }
 
@@ -516,103 +533,107 @@ function getPostComments($post_id) {
         .stat-value {
             font-weight: 600;
             color: var(--accent-color);
+            font-size: 1.1rem;
         }
 
         .trending-topics {
-            margin-bottom: 2rem;
+            margin-bottom: var(--spacing-xl);
         }
 
         .topic-tag {
             display: inline-block;
-            background: #f8f9fa;
+            background: var(--light-gray);
             color: var(--secondary-text);
-            padding: 0.4rem 0.8rem;
-            border-radius: 20px;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-xl);
             font-size: 0.8rem;
-            margin: 0.2rem;
+            margin: var(--spacing-xs);
             transition: var(--transition);
             cursor: pointer;
+            border: 1px solid var(--divider-color);
         }
 
         .topic-tag:hover {
             background: var(--accent-color);
-            color: white;
-        }
-
-        /* Alert Messages */
-        .alert {
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .alert-error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            color: var(--white);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
         }
 
         /* Login Prompt */
         .login-prompt {
-            background: linear-gradient(135deg, var(--accent-color), var(--hover-color));
-            color: white;
-            padding: 3rem;
-            border-radius: 16px;
+            background: var(--gradient-accent);
+            color: var(--white);
+            padding: var(--spacing-3xl);
+            border-radius: var(--border-radius-xl);
             text-align: center;
-            margin-bottom: 2rem;
+            margin-bottom: var(--spacing-xl);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-prompt::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
         }
 
         .login-prompt h2 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            margin-bottom: 1rem;
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            margin-bottom: var(--spacing-lg);
+            position: relative;
+            z-index: 1;
         }
 
         .login-prompt p {
-            margin-bottom: 1.5rem;
+            margin-bottom: var(--spacing-xl);
             opacity: 0.9;
+            position: relative;
+            z-index: 1;
         }
 
         .login-prompt .btn {
-            background: white;
+            background: var(--white);
             color: var(--accent-color);
             font-weight: 600;
+            position: relative;
+            z-index: 1;
         }
 
         .login-prompt .btn:hover {
-            background: #f8f9fa;
+            background: var(--light-gray);
             transform: translateY(-2px);
         }
 
         /* Empty State */
         .empty-state {
             text-align: center;
-            padding: 3rem;
+            padding: var(--spacing-3xl);
             color: var(--secondary-text);
         }
 
         .empty-state i {
             font-size: 4rem;
-            margin-bottom: 1rem;
+            margin-bottom: var(--spacing-lg);
             color: var(--divider-color);
         }
 
         /* Responsive Design */
         @media (max-width: 768px) {
-            .nav-menu {
-                display: none;
-            }
-
             .community-layout {
                 grid-template-columns: 1fr;
-                gap: 2rem;
+                gap: var(--spacing-xl);
             }
 
             .sidebar {
@@ -621,49 +642,26 @@ function getPostComments($post_id) {
             }
 
             .community-header h1 {
-                font-size: 2rem;
+                font-size: 2.5rem;
             }
 
             .post-header {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 1rem;
+                gap: var(--spacing-lg);
             }
 
             .post-actions {
                 flex-wrap: wrap;
             }
-        }
 
-        /* Loading Animation */
-        .loading {
-            text-align: center;
-            padding: 2rem;
-            color: var(--secondary-text);
-        }
-
-        .loading i {
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Fade in animation for posts */
-        .post-card {
-            animation: fadeInUp 0.5s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
+            .search-filter-bar {
+                flex-direction: column;
+                align-items: center;
             }
-            to {
-                opacity: 1;
-                transform: translateY(0);
+
+            .search-input {
+                min-width: 100%;
             }
         }
     </style>
@@ -677,6 +675,15 @@ function getPostComments($post_id) {
         <div class="community-container">
             <h1>Community Cookbook</h1>
             <p>Share your culinary adventures, discover new recipes, and connect with fellow food enthusiasts from around the world.</p>
+            <!-- Search and sort -->
+            <form method="get" action="community.php" style="margin-top: 1rem; display: flex; gap: 0.75rem; justify-content: center;">
+                <input type="text" name="q" value="<?php echo htmlspecialchars($q ?? ''); ?>" class="form-input" placeholder="Search posts..." style="max-width: 400px;">
+                <select name="sort" class="form-input" style="max-width: 200px;">
+                    <option value="newest" <?php echo (($sort ?? 'newest') === 'newest') ? 'selected' : ''; ?>>Newest</option>
+                    <option value="most_commented" <?php echo (($sort ?? '') === 'most_commented') ? 'selected' : ''; ?>>Most Commented</option>
+                </select>
+                <button class="btn btn-primary" type="submit">Apply</button>
+            </form>
         </div>
     </section>
 
@@ -773,11 +780,6 @@ function getPostComments($post_id) {
                                         <i class="fas fa-comment"></i>
                                         <span><?php echo $post['comment_count']; ?> Comments</span>
                                     </button>
-                                    <button class="action-btn like-btn <?php echo $post['user_liked'] ? 'active' : ''; ?>" data-post-id="<?php echo $post['post_id']; ?>">
-                                        <i class="fas fa-heart"></i>
-                                        <span class="like-count"><?php echo $post['like_count']; ?></span>
-                                        <span class="like-text"><?php echo $post['user_liked'] ? 'Liked' : 'Like'; ?></span>
-                                    </button>
                                     <button class="action-btn" onclick="sharePost(<?php echo $post['post_id']; ?>)">
                                         <i class="fas fa-share"></i>
                                         <span>Share</span>
@@ -836,9 +838,9 @@ function getPostComments($post_id) {
                 <!-- Load More Button -->
                 <?php if (count($community_posts) >= 10): ?>
                     <div style="text-align: center; margin-top: 2rem;">
-                        <button class="btn btn-outline" onclick="loadMorePosts()">
+                        <a class="btn btn-outline" href="community.php?page=<?php echo $page + 1; ?>&q=<?php echo urlencode($q ?? ''); ?>&sort=<?php echo urlencode($sort ?? 'newest'); ?>">
                             <i class="fas fa-plus"></i> Load More Posts
-                        </button>
+                        </a>
                     </div>
                 <?php endif; ?>
             </div>
@@ -1022,64 +1024,10 @@ function getPostComments($post_id) {
             }
         }
 
-        // Like post functionality
-        function likePost(postId) {
-            const button = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
-            if (!button) return;
-
-            const formData = new FormData();
-            formData.append('post_id', postId);
-
-            fetch('api/like_post.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    const likeCount = button.querySelector('.like-count');
-                    const likeText = button.querySelector('.like-text');
-                    
-                    likeCount.textContent = data.like_count;
-                    likeText.textContent = data.liked ? 'Liked' : 'Like';
-                    button.classList.toggle('active', data.liked);
-                } else {
-                    alert(data.message || 'An error occurred.');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred while liking the post.');
-            });
-        }
+        // (Likes removed to align with normalized schema)
 
         document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.like-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const postId = this.dataset.postId;
-                    likePost(postId);
-                });
-            });
-        });
-
-        // Share post functionality
-        function sharePost(postId) {
-            if (navigator.share) {
-                navigator.share({
-                    title: 'Check out this FoodFusion community post!',
-                    url: window.location.href + '#post-' + postId
-                });
-            } else {
-                // Fallback - copy to clipboard
-                const url = window.location.href + '#post-' + postId;
-                navigator.clipboard.writeText(url).then(() => {
-                    alert('Post link copied to clipboard!');
-                });
-            }
-        }
-
-        // Auto-expand textarea
-        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-expand textarea
             const textareas = document.querySelectorAll('textarea');
             textareas.forEach(textarea => {
                 textarea.addEventListener('input', function() {
@@ -1087,10 +1035,8 @@ function getPostComments($post_id) {
                     this.style.height = this.scrollHeight + 'px';
                 });
             });
-        });
 
-        // Character count for post creation
-        document.addEventListener('DOMContentLoaded', function() {
+            // Character count for post creation
             const postContent = document.getElementById('post_content');
             if (postContent) {
                 const maxLength = 1000;
@@ -1128,18 +1074,7 @@ function getPostComments($post_id) {
         }
 
         // Load more posts (AJAX placeholder)
-        function loadMorePosts() {
-            const button = event.target;
-            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
-            button.disabled = true;
-            
-            // Simulate loading delay
-            setTimeout(() => {
-                button.innerHTML = '<i class="fas fa-plus"></i> Load More Posts';
-                button.disabled = false;
-                // In real implementation, this would fetch more posts via AJAX
-            }, 1500);
-        }
+        // (Likes removed to align with normalized schema)
 
         // Topic tag filtering
         document.addEventListener('DOMContentLoaded', function() {

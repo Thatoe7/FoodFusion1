@@ -1,0 +1,88 @@
+<?php
+/**
+ * FoodFusion - Download Tracking API
+ * Tracks resource downloads and serves files
+ */
+
+require_once '../includes/db_connect.php';
+require_once '../includes/session.php';
+
+// Check if resource_id is provided
+if (!isset($_GET['resource_id']) || !is_numeric($_GET['resource_id'])) {
+    http_response_code(400);
+    die('Invalid resource ID');
+}
+
+$resource_id = (int)$_GET['resource_id'];
+
+try {
+    $pdo = getDB();
+    
+    // Get resource information
+    $stmt = $pdo->prepare("
+        SELECT r.*, rt.type_name 
+        FROM resources r 
+        LEFT JOIN resource_types rt ON r.type_id = rt.type_id 
+        WHERE r.resource_id = ? AND r.category_id = 1
+    ");
+    $stmt->execute([$resource_id]);
+    $resource = $stmt->fetch();
+    
+    if (!$resource) {
+        http_response_code(404);
+        die('Resource not found');
+    }
+    
+    // Check if file exists
+    $file_path = '../uploads/resources/' . basename($resource['file_path']);
+    if (!file_exists($file_path)) {
+        http_response_code(404);
+        die('File not found');
+    }
+    
+    // Track download (optional - you can add a downloads table later)
+    // For now, we'll just serve the file
+    
+    // Get file info
+    $file_size = filesize($file_path);
+    $file_name = basename($resource['file_path']);
+    
+    // Determine content type
+    $file_extension = strtolower(pathinfo($file_name, PATHINFO_EXTENSION));
+    $content_types = [
+        'pdf' => 'application/pdf',
+        'mp4' => 'video/mp4',
+        'mkv' => 'video/x-matroska',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'doc' => 'application/msword',
+        'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'txt' => 'text/plain'
+    ];
+    
+    $content_type = isset($content_types[$file_extension]) ? $content_types[$file_extension] : 'application/octet-stream';
+    
+    // Set headers for file download
+    header('Content-Type: ' . $content_type);
+    header('Content-Length: ' . $file_size);
+    header('Content-Disposition: attachment; filename="' . $file_name . '"');
+    header('Cache-Control: must-revalidate');
+    header('Pragma: public');
+    
+    // Clear output buffer
+    if (ob_get_level()) {
+        ob_end_clean();
+    }
+    
+    // Read and output file
+    readfile($file_path);
+    exit;
+    
+} catch (Exception $e) {
+    error_log("Download error: " . $e->getMessage());
+    http_response_code(500);
+    die('Download failed');
+}
+?>

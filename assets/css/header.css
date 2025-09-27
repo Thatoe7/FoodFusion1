@@ -1,12 +1,21 @@
-/* Navigation - Same as index.php */
+/* ============================================
+   FoodFusion Header - Jevelin Theme
+   ============================================ */
+
+/* Import the main theme */
+@import url('jevelin-theme.css');
+
+/* Navigation Styles */
 .navbar {
     position: fixed;
     top: 0;
     width: 100%;
-    background: var(--primary-bg);
-    box-shadow: 0 2px 20px var(--card-shadow);
-    z-index: 1000;
-    padding: 1rem 0;
+    background: rgba(250, 251, 252, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--divider-color);
+    z-index: var(--z-fixed);
+    padding: var(--spacing-md) 0;
+    transition: var(--transition);
 }
 
 .nav-container {
@@ -15,21 +24,29 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 2rem;
+    padding: 0 var(--spacing-xl);
 }
 
 .logo {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-heading);
     font-size: 1.8rem;
     font-weight: 700;
-    color: var(--accent-color);
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
     text-decoration: none;
+    transition: var(--transition);
+}
+
+.logo:hover {
+    transform: scale(1.05);
 }
 
 .nav-menu {
     display: flex;
     list-style: none;
-    gap: 2rem;
+    gap: var(--spacing-xl);
 }
 
 .nav-link {
@@ -38,27 +55,32 @@
     font-weight: 500;
     transition: var(--transition);
     position: relative;
+    padding: var(--spacing-sm) 0;
 }
 
-.nav-link:hover, .nav-link.active {
+.nav-link:hover,
+.nav-link.active {
     color: var(--accent-color);
 }
 
 .nav-link.active::after {
     content: '';
     position: absolute;
-    bottom: -5px;
+    bottom: -2px;
     left: 0;
     right: 0;
     height: 2px;
-    background: var(--accent-color);
+    background: var(--gradient-accent);
+    border-radius: 1px;
 }
 
+/* Auth Buttons */
 .auth-buttons {
     display: flex;
-    gap: 1rem;
+    gap: var(--spacing-md);
 }
 
+/* Profile Dropdown */
 .profile-dropdown {
     position: relative;
     display: inline-block;
@@ -67,55 +89,65 @@
 .profile-button {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background: none;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background: var(--white);
     border: 2px solid var(--divider-color);
-    border-radius: 8px;
+    border-radius: var(--border-radius);
     cursor: pointer;
     transition: var(--transition);
     text-decoration: none;
     color: var(--primary-text);
+    box-shadow: var(--card-shadow);
 }
 
 .profile-button:hover {
     border-color: var(--accent-color);
     color: var(--accent-color);
+    transform: translateY(-1px);
+    box-shadow: var(--card-shadow-hover);
 }
 
 .profile-avatar {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--accent-color);
-    color: white;
+    background: var(--gradient-accent);
+    color: var(--white);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 600;
     font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(108, 92, 231, 0.3);
 }
 
 .dropdown-content {
     display: none;
     position: absolute;
     right: 0;
-    background-color: white;
+    top: 100%;
+    margin-top: var(--spacing-sm);
+    background: var(--white);
     min-width: 200px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-    z-index: 1001;
+    box-shadow: var(--card-shadow-hover);
+    border-radius: var(--border-radius-lg);
+    z-index: var(--z-dropdown);
     border: 1px solid var(--divider-color);
-    padding: 0.5rem 0;
+    padding: var(--spacing-sm) 0;
+    backdrop-filter: blur(20px);
 }
 
 .dropdown-content.show {
     display: block;
+    animation: fadeInUp 0.3s ease-out;
 }
 
 .dropdown-item {
-    display: block;
-    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md) var(--spacing-lg);
     text-decoration: none;
     color: var(--primary-text);
     transition: var(--transition);
@@ -124,53 +156,84 @@
     width: 100%;
     text-align: left;
     cursor: pointer;
+    font-size: 0.9rem;
 }
 
 .dropdown-item:hover {
-    background-color: #f8f9fa;
+    background: var(--hover-bg);
     color: var(--accent-color);
 }
 
 .dropdown-item i {
-    margin-right: 0.5rem;
     width: 16px;
+    text-align: center;
 }
 
 .dropdown-divider {
     height: 1px;
     background: var(--divider-color);
-    margin: 0.5rem 0;
+    margin: var(--spacing-sm) 0;
 }
 
-.btn {
-    padding: 0.75rem 1.5rem;
+/* Mobile Menu Toggle */
+.mobile-menu-toggle {
+    display: none;
+    background: none;
     border: none;
-    border-radius: 8px;
-    font-weight: 500;
-    text-decoration: none;
-    transition: var(--transition);
-    cursor: pointer;
-    display: inline-block;
-    text-align: center;
-}
-
-.btn-primary {
-    background: var(--accent-color);
-    color: white;
-}
-
-.btn-primary:hover {
-    background: var(--hover-color);
-    transform: translateY(-2px);
-}
-
-.btn-outline {
-    background: transparent;
     color: var(--primary-text);
-    border: 2px solid var(--divider-color);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: var(--spacing-sm);
+    border-radius: var(--border-radius);
+    transition: var(--transition);
 }
 
-.btn-outline:hover {
-    border-color: var(--accent-color);
+.mobile-menu-toggle:hover {
+    background: var(--hover-bg);
     color: var(--accent-color);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .nav-menu {
+        display: none;
+    }
+    
+    .mobile-menu-toggle {
+        display: block;
+    }
+    
+    .nav-container {
+        padding: 0 var(--spacing-md);
+    }
+    
+    .auth-buttons {
+        gap: var(--spacing-sm);
+    }
+    
+    .profile-button {
+        padding: var(--spacing-xs) var(--spacing-sm);
+    }
+    
+    .profile-avatar {
+        width: 28px;
+        height: 28px;
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo {
+        font-size: 1.5rem;
+    }
+    
+    .auth-buttons {
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+    
+    .btn {
+        padding: var(--spacing-sm) var(--spacing-md);
+        font-size: 0.9rem;
+    }
 }

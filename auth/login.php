@@ -10,41 +10,110 @@ if (isLoggedIn()) {
 }
 
 $error = '';
-$email = '';
+$loginIdentifier = '';
 
 // Handle form submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!checkCSRFToken()) {
         $error = 'Security token mismatch. Please try again.';
     } else {
-        $email = trim($_POST['email'] ?? '');
+        $loginIdentifier = trim($_POST['login'] ?? '');
         $password = $_POST['password'] ?? '';
         
-        if (empty($email) || empty($password)) {
+        if (empty($loginIdentifier) || empty($password)) {
             $error = 'Please fill in all fields.';
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = 'Please enter a valid email address.';
         } else {
             try {
                 $pdo = getDB();
                 
-                // Get user data
-                $stmt = $pdo->prepare("SELECT user_id, first_name, last_name, email, password_hash, role FROM Users WHERE email = ?");
-                $stmt->execute([$email]);
-                $user = $stmt->fetch();
-                
-                if ($user && PasswordUtils::verifyPassword($password, $user['password_hash'])) {
-                    // Login successful
-                    loginUser($user);
-                    
-                    // Redirect to intended page or dashboard
-                    $redirect = $_GET['redirect'] ?? '../index.php';
-                    header("Location: $redirect");
-                    exit();
+                // Get user data by email or username (fallback if username column is absent)
+                $user = null;
+                if (strpos($loginIdentifier, '@') !== false) {
+                    // Looks like an email
+                    $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                    $stmt->execute([':identifier' => $loginIdentifier]);
+                    $user = $stmt->fetch();
                 } else {
-                    $error = 'Invalid email or password.';
-                    // Log failed attempt (for future lockout implementation)
-                    error_log("Failed login attempt for email: $email");
+                    // Username preferred, fallback to email if username column missing
+                    try {
+                        $stmt = $pdo->prepare("SELECT * FROM Users WHERE username = :identifier");
+                        $stmt->execute([':identifier' => $loginIdentifier]);
+                        $user = $stmt->fetch();
+                        if (!$user) {
+                            // Attempt email with same identifier as a last resort
+                            $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                            $stmt->execute([':identifier' => $loginIdentifier]);
+                            $user = $stmt->fetch();
+                        }
+                    } catch (PDOException $colErr) {
+                        if ($colErr->getCode() === '42S22' || stripos($colErr->getMessage(), 'Unknown column') !== false) {
+                            error_log('Username column missing, falling back to email-only login');
+                            $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                            $stmt->execute([':identifier' => $loginIdentifier]);
+                            $user = $stmt->fetch();
+                        } else {
+                            throw $colErr;
+                        }
+                    }
+                }
+                
+                if ($user) {
+                    // Check if account is locked
+                    if (isset($user['account_locked_until']) && $user['account_locked_until'] && strtotime($user['account_locked_until']) > time()) {
+                        $error = 'Your account is temporarily locked. Please try again later.';
+                    } elseif (isset($user['is_active']) && !$user['is_active']) {
+                        $error = 'Your account is not active. Please contact support.';
+                    } elseif (PasswordUtils::verifyPassword($password, $user['password_hash'])) {
+                        // Login successful
+                        
+                        // Reset failed login attempts
+                        $stmt = $pdo->prepare("UPDATE Users SET failed_login_attempts = 0, account_locked_until = NULL WHERE user_id = ?");
+                        $stmt->execute([$user['user_id']]);
+
+                        // Log successful login attempt (non-fatal)
+                        try {
+                            $stmt = $pdo->prepare("INSERT INTO User_Login_Attempts (user_id, ip_address, success, user_agent) VALUES (?, ?, ?, ?)");
+                            $stmt->execute([$user['user_id'], $_SERVER['REMOTE_ADDR'] ?? '', 1, $_SERVER['HTTP_USER_AGENT'] ?? '']);
+                        } catch (Throwable $logErr) {
+                            error_log('Login attempt log failed: ' . $logErr->getMessage());
+                        }
+
+                        // Ensure username exists for session
+                        if (empty($user['username'])) {
+                            $user['username'] = !empty($user['email']) ? explode('@', $user['email'])[0] : ('user' . $user['user_id']);
+                        }
+
+                        loginUser($user);
+                        
+                        // Redirect to intended page or dashboard
+                        $redirect = $_GET['redirect'] ?? '../index.php';
+                        header("Location: $redirect");
+                        exit();
+                    } else {
+                        // Invalid password
+                        $error = 'Invalid username/email or password.';
+                        
+                        // Update failed login attempts
+                        $newAttemptCount = $user['failed_login_attempts'] + 1;
+                        $lockUntil = null;
+                        if ($newAttemptCount >= 5) { // Lock after 5 failed attempts
+                            $lockUntil = date('Y-m-d H:i:s', strtotime('+15 minutes'));
+                        }
+                        
+                        $stmt = $pdo->prepare("UPDATE Users SET failed_login_attempts = ?, account_locked_until = ? WHERE user_id = ?");
+                        $stmt->execute([$newAttemptCount, $lockUntil, $user['user_id']]);
+
+                        // Log failed login attempt (non-fatal)
+                        try {
+                            $stmt = $pdo->prepare("INSERT INTO User_Login_Attempts (user_id, ip_address, success, user_agent) VALUES (?, ?, ?, ?)");
+                            $stmt->execute([$user['user_id'], $_SERVER['REMOTE_ADDR'] ?? '', 0, $_SERVER['HTTP_USER_AGENT'] ?? '']);
+                        } catch (Throwable $logErr) {
+                            error_log('Login attempt log failed: ' . $logErr->getMessage());
+                        }
+                    }
+                } else {
+                    $error = 'Invalid username/email or password.';
+                    error_log("Failed login attempt for identifier: $loginIdentifier");
                 }
                 
             } catch (PDOException $e) {
@@ -70,11 +139,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <style>
         :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
+            --primary-bg: #FAFBFC;
+            --primary-text: #2C3E50;
+            --secondary-text: #7F8C8D;
+            --accent-color: #6C5CE7;
+            --hover-color: #A29BFE;
             --divider-color: #E0E0E0;
             --error-color: #E53E3E;
             --success-color: #38A169;
@@ -438,15 +507,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
                 
                 <div class="form-group">
-                    <label for="email" class="form-label">Email Address</label>
+                    <label for="login" class="form-label">Username or Email</label>
                     <input 
-                        type="email" 
-                        id="email" 
-                        name="email" 
+                        type="text" 
+                        id="login" 
+                        name="login" 
                         class="form-input"
-                        value="<?php echo htmlspecialchars($email); ?>"
+                        value="<?php echo htmlspecialchars($loginIdentifier); ?>"
                         required
-                        autocomplete="email"
+                        autocomplete="username"
                     >
                 </div>
 
@@ -518,10 +587,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             loading.classList.add('active');
             
             // Basic client-side validation
-            const email = document.getElementById('email').value.trim();
+            const identifier = document.getElementById('login').value.trim();
             const password = document.getElementById('password').value;
             
-            if (!email || !password) {
+            if (!identifier || !password) {
                 e.preventDefault();
                 submitBtn.disabled = false;
                 loading.classList.remove('active');
@@ -529,7 +598,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 return;
             }
             
-            if (!isValidEmail(email)) {
+            // If the identifier looks like an email, validate format; otherwise allow username
+            if (identifier.includes('@') && !isValidEmail(identifier)) {
                 e.preventDefault();
                 submitBtn.disabled = false;
                 loading.classList.remove('active');
@@ -578,8 +648,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         });
 
         // Add input validation styling
-        document.getElementById('email').addEventListener('blur', function() {
-            if (this.value && !isValidEmail(this.value)) {
+        document.getElementById('login').addEventListener('blur', function() {
+            if (this.value && this.value.includes('@') && !isValidEmail(this.value)) {
                 this.classList.add('error');
             } else {
                 this.classList.remove('error');
@@ -595,7 +665,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Handle remember me functionality
         document.addEventListener('DOMContentLoaded', function() {
             const rememberCheckbox = document.getElementById('remember');
-            const emailField = document.getElementById('email');
+            const emailField = document.getElementById('login');
             
             // Load saved email if exists
             const savedEmail = localStorage.getItem('rememberedEmail');

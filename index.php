@@ -5,7 +5,6 @@ date_default_timezone_set('Asia/Yangon');
 
 $pdo = getDB();
 
-$pdo = getDB();
 
 $user = getCurrentUser();
 $user_logged_in = isLoggedIn();
@@ -40,8 +39,8 @@ function total_minutes($prep, $cook) {
 try {
     // Featured recipes (latest)
     $stmt = $pdo->query("
-        SELECT recipe_id, title, description, image_url, cuisine_type, dietary_type, difficulty, servings, prep_time, cook_time, created_at
-        FROM Recipes
+        SELECT *
+        FROM Recipe_Summary
         ORDER BY created_at DESC
         LIMIT 6
     ");
@@ -49,9 +48,9 @@ try {
 
     // Upcoming events
     $stmt = $pdo->prepare("
-        SELECT event_id, title, description, event_date, image_url
+        SELECT event_id, title, description, event_date, start_time, image_url
         FROM Events
-        WHERE event_date >= CURDATE()
+        WHERE event_date >= CURDATE() AND is_active = TRUE
         ORDER BY event_date ASC
         LIMIT 6
     ");
@@ -100,12 +99,12 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     <link rel="stylesheet" href="assets/css/header.css">
     <style>
         :root {
-            --primary-bg: #FFFFFF;
+            --primary-bg: #FAFBFC;
             --secondary-bg: #000000ff;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
+            --primary-text: #2C3E50;
+            --secondary-text: #7F8C8D;
+            --accent-color: #6C5CE7;
+            --hover-color: #A29BFE;
             --divider-color: #E0E0E0;
             --card-shadow: rgba(0, 0, 0, 0.08);
             --transition: all 0.3s ease;
@@ -743,7 +742,7 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
             $img = $r['image_url'] ?: 'images/placeholder-recipe.jpg';
             $minutes = total_minutes($r['prep_time'], $r['cook_time']);
             ?>
-            <article class="recipe-card" onclick="location.href='recipe-detail.php?id=<?php echo (int)$r['recipe_id']; ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
+            <article class="recipe-card" onclick="location.href='recipe-detail.php?slug=<?php echo urlencode($r['slug']); ?>'" role="button" tabindex="0" aria-label="<?php echo h($r['title']); ?>">
                 <div class="recipe-image">
                     <img src="<?php echo h($img); ?>" alt="<?php echo h($r['title']); ?>" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
                 </div>
@@ -751,7 +750,7 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
                     <h3 class="recipe-title"><?php echo h($r['title']); ?></h3>
                     <p class="recipe-description"><?php echo h(excerpt($r['description'],50)); ?></p>
                     <div class="recipe-tags">
-                        <?php if (!empty($r['cuisine_type'])): ?><span class="tag"><?php echo h($r['cuisine_type']); ?></span><?php endif; ?>
+                        <?php if (!empty($r['cuisine_name'])): ?><span class="tag"><?php echo h($r['cuisine_name']); ?></span><?php endif; ?>
                         <?php if ($minutes): ?><span class="tag"><?php echo $minutes; ?> mins</span><?php endif; ?>
                         <?php if (!empty($r['difficulty'])): ?><span class="tag difficulty"><?php echo h($r['difficulty']); ?></span><?php endif; ?>
                     </div>
@@ -800,7 +799,7 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
                         $day = $dateObj ? $dateObj->format('d') : '';
                         $month = $dateObj ? $dateObj->format('M') : '';
                         $year = $dateObj ? $dateObj->format('Y') : '';
-                        $time = $dateObj ? $dateObj->format('g:i A') : '';
+                        $time = !empty($e['start_time']) ? date('g:i A', strtotime($e['start_time'])) : '';
                         $dayName = $dateObj ? $dateObj->format('l') : '';
                         
                         // Generate gradient backgrounds if no image
@@ -1081,8 +1080,8 @@ $isLoggedInFlag = $user_logged_in ? 'true' : 'false';
     suggestionsBox.addEventListener('click', (e) => {
         const item = e.target.closest('.suggestion-item');
         if (!item) return;
-        const id = item.getAttribute('data-id');
-        if (id) window.location.href = 'recipe.php?id=' + id;
+        const title = item.textContent || '';
+        if (title) window.location.href = 'recipes.php?search=' + encodeURIComponent(title);
     });
 
     searchBar.addEventListener('keydown', (e) => {

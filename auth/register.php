@@ -13,6 +13,7 @@ $errors = [];
 $success = '';
 $firstName = '';
 $lastName = '';
+$username = '';
 $email = '';
 
 // Handle form submission
@@ -23,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Sanitize and validate input
         $firstName = trim($_POST['first_name'] ?? '');
         $lastName = trim($_POST['last_name'] ?? '');
+        $username = trim($_POST['username'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
         $confirmPassword = $_POST['confirm_password'] ?? '';
@@ -41,6 +43,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Last name cannot exceed 50 characters.';
         }
         
+        if (empty($username)) {
+            $errors[] = 'Username is required.';
+        } elseif (strlen($username) > 50) {
+            $errors[] = 'Username cannot exceed 50 characters.';
+        } elseif (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
+            $errors[] = 'Username can only contain letters, numbers, and underscores.';
+        }
+
         if (empty($email)) {
             $errors[] = 'Email address is required.';
         } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -64,17 +74,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'You must agree to the Terms of Service and Privacy Policy.';
         }
         
-        // Check if email already exists
+        // Check if email or username already exists
         if (empty($errors)) {
             try {
                 $pdo = getDB();
-                $stmt = $pdo->prepare("SELECT user_id FROM Users WHERE email = ?");
-                $stmt->execute([$email]);
+                $stmt = $pdo->prepare("SELECT user_id FROM Users WHERE email = ? OR username = ?");
+                $stmt->execute([$email, $username]);
                 if ($stmt->fetch()) {
-                    $errors[] = 'An account with this email address already exists.';
+                    $errors[] = 'An account with this email or username already exists.';
                 }
             } catch (PDOException $e) {
-                error_log("Database error during email check: " . $e->getMessage());
+                error_log("Database error during email/username check: " . $e->getMessage());
                 $errors[] = 'A system error occurred. Please try again.';
             }
         }
@@ -86,11 +96,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hashedPassword = PasswordUtils::hashPassword($password);
                 
                 $stmt = $pdo->prepare("
-                    INSERT INTO Users (first_name, last_name, email, password_hash, role) 
-                    VALUES (?, ?, ?, ?, 'user')
+                    INSERT INTO Users (first_name, last_name, username, email, password_hash, role) 
+                    VALUES (?, ?, ?, ?, ?, 'user')
                 ");
                 
-                if ($stmt->execute([$firstName, $lastName, $email, $hashedPassword])) {
+                if ($stmt->execute([$firstName, $lastName, $username, $email, $hashedPassword])) {
                     $userId = $pdo->lastInsertId();
                     
                     // Auto-login the user
@@ -98,6 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'user_id' => $userId,
                         'first_name' => $firstName,
                         'last_name' => $lastName,
+                        'username' => $username,
                         'email' => $email,
                         'role' => 'user'
                     ];
@@ -137,11 +148,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <style>
         :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
+            --primary-bg: #FAFBFC;
+            --primary-text: #2C3E50;
+            --secondary-text: #7F8C8D;
+            --accent-color: #6C5CE7;
+            --hover-color: #A29BFE;
             --divider-color: #E0E0E0;
             --error-color: #E53E3E;
             --success-color: #38A169;
@@ -624,6 +635,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             maxlength="50"
                         >
                     </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="username" class="form-label">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        class="form-input"
+                        value="<?php echo htmlspecialchars($username); ?>"
+                        required
+                        autocomplete="username"
+                        maxlength="50"
+                    >
                 </div>
 
                 <div class="form-group">

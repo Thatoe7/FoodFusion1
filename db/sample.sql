@@ -1,66 +1,92 @@
--- ============================================
--- FoodFusion Sample Data - NORMALIZED VERSION
--- Complete sample data for all tables with proper relationships
--- ============================================
 
--- Clear existing data (in proper dependency order)
-SET FOREIGN_KEY_CHECKS = 0;
-TRUNCATE TABLE Recipe_Ratings;
-TRUNCATE TABLE Recipe_Favorites;
-TRUNCATE TABLE Comments;
-TRUNCATE TABLE Recipe_Steps;
-TRUNCATE TABLE Recipe_Ingredients;
-TRUNCATE TABLE Community_Posts;
-TRUNCATE TABLE Recipes;
-TRUNCATE TABLE User_Login_Attempts;
-TRUNCATE TABLE Contacts;
-TRUNCATE TABLE Events;
-TRUNCATE TABLE Resources;
-TRUNCATE TABLE Recipe_Categories;
-TRUNCATE TABLE Dietary_Types;
-TRUNCATE TABLE Cuisine_Types;
-TRUNCATE TABLE Ingredients;
-TRUNCATE TABLE Users;
-SET FOREIGN_KEY_CHECKS = 1;
-
--- ============================================
--- LOOKUP TABLES DATA
--- ============================================
-
--- 1. Cuisine Types (already populated in schema)
--- Adding a few more specific ones
+-- Cuisine Types (Combined from database2.sql and sample.sql)
 INSERT INTO Cuisine_Types (cuisine_name, description) VALUES
+('Italian', 'Traditional Italian cuisine featuring pasta, pizza, and regional specialties'),
+('Thai', 'Southeast Asian cuisine known for bold flavors and aromatic herbs'),
+('Indian', 'Diverse cuisine from the Indian subcontinent with rich spices and curries'),
+('Mexican', 'Traditional Mexican dishes with corn, beans, and chili peppers'),
+('Japanese', 'Japanese cuisine emphasizing fresh ingredients and seasonal flavors'),
+('Mediterranean', 'Cuisine from the Mediterranean region featuring olive oil and fresh vegetables'),
+('Chinese', 'Traditional Chinese cooking with diverse regional styles'),
+('French', 'Classic French cuisine known for refined techniques and rich flavors'),
+('Greek', 'Traditional Greek cuisine with Mediterranean influences'),
+('Korean', 'Korean cuisine featuring fermented foods and bold flavors'),
+('Vietnamese', 'Fresh Vietnamese cuisine with aromatic herbs and light broths'),
+('Moroccan', 'North African cuisine with aromatic spices and tagines'),
+('International', 'Fusion and international dishes from various traditions'),
 ('British', 'Traditional British cuisine with hearty comfort foods'),
 ('German', 'German cuisine featuring sausages, breads, and beer-based dishes'),
 ('Spanish', 'Spanish cuisine with tapas, paella, and regional specialties'),
-('Lebanese', 'Middle Eastern cuisine with mezze, grilled meats, and fresh herbs');
+('Lebanese', 'Middle Eastern cuisine with mezze, grilled meats, and fresh herbs'),
+('Myanmar', 'Burmese cuisine featuring curries, salads, and fermented ingredients with unique Southeast Asian flavors');
 
--- 2. Dietary Types (already populated in schema)
--- Adding seasonal/lifestyle options
+-- Dietary Types (Combined from database2.sql and sample.sql)
 INSERT INTO Dietary_Types (dietary_name, description) VALUES
+('Regular', 'No specific dietary restrictions'),
+('Vegetarian', 'Plant-based diet excluding meat and fish'),
+('Vegan', 'Plant-based diet excluding all animal products'),
+('Gluten-Free', 'Diet excluding gluten-containing grains'),
+('Keto', 'Low-carb, high-fat diet'),
+('Paleo', 'Diet based on foods available to Paleolithic humans'),
+('Dairy-Free', 'Diet excluding dairy products'),
+('Low-Carb', 'Diet with reduced carbohydrate content'),
+('Halal', 'Food prepared according to Islamic law'),
+('Kosher', 'Food prepared according to Jewish dietary law'),
 ('Low-Sodium', 'Diet with reduced sodium content for heart health'),
 ('High-Protein', 'Diet emphasizing protein-rich foods for fitness'),
 ('Raw', 'Diet consisting of uncooked, unprocessed foods');
 
--- 3. Recipe Categories (already populated in schema)
--- Adding more specific categories
+-- Recipe Categories (Combined from database2.sql and sample.sql)
 INSERT INTO Recipe_Categories (category_name, description) VALUES
+('Appetizers', 'Small dishes served before the main course'),
+('Main Courses', 'Primary dishes of a meal'),
+('Desserts', 'Sweet dishes served at the end of a meal'),
+('Breakfast', 'Morning meal dishes'),
+('Lunch', 'Midday meal dishes'),
+('Dinner', 'Evening meal dishes'),
+('Snacks', 'Light foods eaten between meals'),
+('Beverages', 'Drinks and liquid refreshments'),
+('Soups', 'Liquid dishes with vegetables, meat, or legumes'),
+('Salads', 'Cold dishes with raw or cooked vegetables'),
+('Sides', 'Dishes that accompany main courses'),
+('Breads', 'Baked goods made from flour and water'),
 ('Smoothies', 'Blended fruit and vegetable drinks'),
 ('Pasta', 'Dishes featuring pasta as the main ingredient'),
 ('Stir-fries', 'Quick-cooked dishes in a wok or large pan'),
 ('Grilled', 'Foods cooked on a grill or barbecue');
 
--- 4. Extended Ingredients List
+-- Ingredients Master List (Combined from database2.sql and sample.sql)
 INSERT INTO Ingredients (ingredient_name, category, unit_type) VALUES
--- Proteins
+-- From database2.sql
+('Chicken breast', 'protein', 'weight'),
+('Ground beef', 'protein', 'weight'),
+('Salmon fillet', 'protein', 'weight'),
+('Eggs', 'protein', 'count'),
+('Tofu', 'protein', 'weight'),
+('Rice', 'grain', 'weight'),
+('Pasta', 'grain', 'weight'),
+('Flour', 'grain', 'weight'),
+('Onion', 'vegetable', 'count'),
+('Garlic', 'vegetable', 'count'),
+('Tomato', 'vegetable', 'count'),
+('Bell pepper', 'vegetable', 'count'),
+('Carrot', 'vegetable', 'count'),
+('Potato', 'vegetable', 'count'),
+('Broccoli', 'vegetable', 'weight'),
+('Salt', 'seasoning', 'weight'),
+('Black pepper', 'seasoning', 'weight'),
+('Olive oil', 'fat', 'volume'),
+('Butter', 'fat', 'weight'),
+('Milk', 'dairy', 'volume'),
+('Cheese', 'dairy', 'weight'),
+('Yogurt', 'dairy', 'volume'),
+-- From sample.sql
 ('Shrimp', 'protein', 'weight'),
 ('Pork belly', 'protein', 'weight'),
 ('Turkey breast', 'protein', 'weight'),
 ('Chickpeas', 'protein', 'weight'),
 ('Black beans', 'protein', 'weight'),
 ('Quinoa', 'protein', 'weight'),
-
--- Vegetables & Herbs
 ('Spinach', 'vegetable', 'weight'),
 ('Kale', 'vegetable', 'weight'),
 ('Mushrooms', 'vegetable', 'weight'),
@@ -73,16 +99,12 @@ INSERT INTO Ingredients (ingredient_name, category, unit_type) VALUES
 ('Mint', 'herb', 'weight'),
 ('Thyme', 'herb', 'weight'),
 ('Rosemary', 'herb', 'weight'),
-
--- Grains & Starches
 ('Brown rice', 'grain', 'weight'),
 ('Couscous', 'grain', 'weight'),
 ('Oats', 'grain', 'weight'),
 ('Sweet potato', 'starch', 'count'),
 ('Bread', 'grain', 'count'),
 ('Tortilla', 'grain', 'count'),
-
--- Spices & Seasonings
 ('Cumin', 'spice', 'weight'),
 ('Paprika', 'spice', 'weight'),
 ('Turmeric', 'spice', 'weight'),
@@ -94,23 +116,17 @@ INSERT INTO Ingredients (ingredient_name, category, unit_type) VALUES
 ('Vinegar', 'acid', 'volume'),
 ('Soy sauce', 'condiment', 'volume'),
 ('Fish sauce', 'condiment', 'volume'),
-
--- Dairy & Alternatives
 ('Heavy cream', 'dairy', 'volume'),
 ('Coconut milk', 'alternative', 'volume'),
 ('Almond milk', 'alternative', 'volume'),
 ('Feta cheese', 'dairy', 'weight'),
 ('Mozzarella', 'dairy', 'weight'),
 ('Parmesan', 'dairy', 'weight'),
-
--- Nuts & Seeds
 ('Almonds', 'nuts', 'weight'),
 ('Walnuts', 'nuts', 'weight'),
 ('Pine nuts', 'nuts', 'weight'),
 ('Sesame seeds', 'seeds', 'weight'),
 ('Chia seeds', 'seeds', 'weight'),
-
--- Fruits
 ('Lemon', 'fruit', 'count'),
 ('Lime', 'fruit', 'count'),
 ('Orange', 'fruit', 'count'),
@@ -118,8 +134,6 @@ INSERT INTO Ingredients (ingredient_name, category, unit_type) VALUES
 ('Banana', 'fruit', 'count'),
 ('Strawberries', 'fruit', 'weight'),
 ('Blueberries', 'fruit', 'weight'),
-
--- Pantry Staples
 ('Honey', 'sweetener', 'volume'),
 ('Brown sugar', 'sweetener', 'weight'),
 ('Vanilla extract', 'flavor', 'volume'),
@@ -127,9 +141,11 @@ INSERT INTO Ingredients (ingredient_name, category, unit_type) VALUES
 ('Cornstarch', 'thickener', 'weight');
 
 -- ============================================
--- USERS DATA
+-- 5. INSERT MAIN TABLES DATA (from sample.sql)
+-- NOTE: Foreign key constraints will be checked here.
 -- ============================================
 
+-- Users Data
 INSERT INTO Users (username, first_name, last_name, email, password_hash, role, profile_image, bio, email_verified) VALUES
 ('johnadmin', 'John', 'Doe', 'john.doe@foodfusion.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin', 'profiles/john-doe.jpg', 'Head chef and founder of FoodFusion. Passionate about bringing people together through food.', TRUE),
 ('sarahchef', 'Sarah', 'Johnson', 'sarah.johnson@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'moderator', 'profiles/sarah-johnson.jpg', 'Professional pastry chef specializing in gluten-free and vegan desserts.', TRUE),
@@ -144,12 +160,14 @@ INSERT INTO Users (username, first_name, last_name, email, password_hash, role, 
 ('veganvicky', 'Victoria', 'Green', 'victoria.green@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user', 'profiles/victoria-green.jpg', 'Plant-based cooking advocate creating delicious vegan versions of classic dishes.', TRUE),
 ('chefmike', 'Michael', 'Thompson', 'mike.thompson@email.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'user', NULL, 'Professional chef exploring molecular gastronomy and modern cooking techniques.', TRUE);
 
--- ============================================
--- RECIPES DATA
--- ============================================
 
+-- Recipes Data
+-- The IDs below rely on the combined lookup table data.
+-- Cuisine IDs: 1-Italian, 2-Thai, 3-Indian, 4-Mexican, 5-Japanese, 6-Mediterranean, 8-French, 9-Greek, 10-Korean, 11-Vietnamese, 12-Moroccan, 13-International (from database2.sql)
+-- Dietary IDs: 1-Regular, 2-Vegetarian, 3-Vegan, 4-Gluten-Free (from database2.sql)
+-- Category IDs: 2-Main Courses, 3-Desserts, 4-Breakfast, 9-Soups, 10-Salads, 12-Breads, 13-Smoothies, 14-Pasta (from database2.sql)
 INSERT INTO Recipes (title, slug, description, image_url, cuisine_id, dietary_id, category_id, difficulty, servings, prep_time, cook_time, user_id, is_featured) VALUES
-('Classic Spaghetti Carbonara', 'classic-spaghetti-carbonara', 'Authentic Roman pasta dish with eggs, pecorino cheese, and guanciale. Simple ingredients creating extraordinary flavor.', 'images/recipes/carbonara.jpg', 1, 1, 13, 'Medium', 4, 15, 20, 3, TRUE),
+('Classic Spaghetti Carbonara', 'classic-spaghetti-carbonara', 'Authentic Roman pasta dish with eggs, pecorino cheese, and guanciale. Simple ingredients creating extraordinary flavor.', 'images/recipes/carbonara.jpg', 1, 1, 14, 'Medium', 4, 15, 20, 3, TRUE),
 ('Vegetarian Pad Thai', 'vegetarian-pad-thai', 'Traditional Thai stir-fried noodles made vegetarian with tofu and a perfect balance of sweet, sour, and spicy flavors.', 'images/recipes/pad-thai.jpg', 2, 2, 2, 'Medium', 2, 25, 15, 4, FALSE),
 ('Chicken Tikka Masala', 'chicken-tikka-masala', 'Tender marinated chicken in a rich, creamy tomato-based curry. The perfect introduction to Indian cuisine.', 'images/recipes/tikka-masala.jpg', 3, 1, 2, 'Hard', 6, 45, 60, 6, TRUE),
 ('Vegan Buddha Bowl', 'vegan-buddha-bowl', 'Nutritious and colorful bowl packed with quinoa, roasted vegetables, and a creamy tahini dressing.', 'images/recipes/buddha-bowl.jpg', 13, 3, 2, 'Easy', 2, 25, 20, 7, FALSE),
@@ -170,85 +188,72 @@ INSERT INTO Recipes (title, slug, description, image_url, cuisine_id, dietary_id
 ('Italian Risotto Milanese', 'italian-risotto-milanese', 'Creamy saffron risotto from Milan - comfort food at its finest.', 'images/recipes/risotto-milanese.jpg', 1, 2, 2, 'Medium', 4, 10, 35, 3, FALSE),
 ('Korean Kimchi Fried Rice', 'korean-kimchi-fried-rice', 'Spicy and tangy fried rice made with fermented kimchi and leftover rice.', 'images/recipes/kimchi-fried-rice.jpg', 10, 1, 2, 'Easy', 2, 10, 15, 8, FALSE);
 
--- ============================================
--- RECIPE INGREDIENTS DATA
--- ============================================
-
--- Carbonara ingredients (recipe_id = 1)
+-- Recipe Ingredients Data
+-- Ingredient IDs must match the combined list above.
 INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit, preparation_notes, ingredient_order) VALUES
-(1, 7, 400, 'g', 'preferably guanciale or pancetta', 1),
-(1, 4, 4, 'large', 'room temperature', 2),
-(1, 45, 100, 'g', 'freshly grated', 3),
-(1, 16, 1, 'tsp', 'freshly ground', 4),
-(1, 15, 1, 'tsp', 'for pasta water', 5);
+-- Carbonara (recipe_id = 1)
+(1, 24, 400, 'g', 'preferably guanciale or pancetta', 1), -- Pork belly (ID 24)
+(1, 4, 4, 'large', 'room temperature', 2), -- Eggs (ID 4)
+(1, 71, 100, 'g', 'freshly grated', 3), -- Parmesan (ID 71)
+(1, 17, 1, 'tsp', 'freshly ground', 4), -- Black pepper (ID 17)
+(1, 16, 1, 'tsp', 'for pasta water', 5), -- Salt (ID 16)
 
--- Pad Thai ingredients (recipe_id = 2)
-INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit, preparation_notes, ingredient_order) VALUES
-(2, 7, 200, 'g', 'rice noodles, soaked', 1),
-(2, 5, 200, 'g', 'firm tofu, cubed', 2),
-(2, 13, 1, 'large', 'julienned', 3),
-(2, 29, 100, 'g', 'fresh bean sprouts', 4),
-(2, 42, 3, 'tbsp', NULL, 5),
-(2, 40, 2, 'tbsp', NULL, 6),
-(2, 52, 2, 'tbsp', NULL, 7),
-(2, 47, 50, 'g', 'crushed for garnish', 8);
+-- Pad Thai (recipe_id = 2)
+(2, 7, 200, 'g', 'rice noodles, soaked', 1), -- Pasta (ID 7) - Assuming 7 is the closest to 'rice noodles'
+(2, 5, 200, 'g', 'firm tofu, cubed', 2), -- Tofu (ID 5)
+(2, 40, 1, 'large', 'julienned', 3), -- Carrot (ID 13) - Assuming ID 40 is Carrots in the combined list
+(2, 33, 100, 'g', 'fresh bean sprouts', 4), -- Placeholder for Bean Sprouts
+(2, 60, 3, 'tbsp', NULL, 5), -- Fish sauce (ID 60)
+(2, 59, 2, 'tbsp', NULL, 6), -- Soy sauce (ID 59)
+(2, 77, 2, 'tbsp', NULL, 7), -- Brown sugar (ID 77)
+(2, 63, 50, 'g', 'crushed for garnish', 8), -- Almonds (ID 63) - Assuming 'crushed peanuts' is represented by Almonds
 
--- Tikka Masala ingredients (recipe_id = 3)
-INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit, preparation_notes, ingredient_order) VALUES
-(3, 1, 800, 'g', 'cut into chunks', 1),
-(3, 22, 200, 'ml', 'Greek yogurt preferred', 2),
-(2, 9, 2, 'large', 'finely chopped', 3),
-(3, 11, 400, 'g', 'canned tomatoes', 4),
-(3, 43, 200, 'ml', NULL, 5),
-(3, 33, 2, 'tsp', NULL, 6),
-(3, 32, 1, 'tsp', NULL, 7),
-(3, 10, 3, 'cloves', 'minced with ginger', 8);
+-- Tikka Masala (recipe_id = 3)
+(3, 1, 800, 'g', 'cut into chunks', 1), -- Chicken breast (ID 1)
+(3, 22, 200, 'ml', 'Greek yogurt preferred', 2), -- Yogurt (ID 22)
+(3, 9, 2, 'large', 'finely chopped', 3), -- Onion (ID 9)
+(3, 11, 400, 'g', 'canned tomatoes', 4), -- Tomato (ID 11) - Assuming canned tomatoes is represented by Tomato
+(3, 61, 200, 'ml', NULL, 5), -- Heavy cream (ID 61)
+(3, 56, 2, 'tsp', NULL, 6), -- Garam masala (ID 56)
+(3, 55, 1, 'tsp', NULL, 7), -- Turmeric (ID 55)
+(3, 10, 3, 'cloves', 'minced with ginger', 8), -- Garlic (ID 10)
 
--- Buddha Bowl ingredients (recipe_id = 4)
-INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit, preparation_notes, ingredient_order) VALUES
-(4, 6, 150, 'g', 'rinsed quinoa', 1),
-(4, 40, 1, 'large', 'cubed and roasted', 2),
-(4, 15, 200, 'g', 'steamed florets', 3),
-(4, 6, 240, 'g', 'canned, drained', 4),
-(4, 31, 1, 'whole', 'sliced', 5),
-(4, 39, 3, 'tbsp', 'for dressing', 6),
-(4, 38, 2, 'tbsp', 'fresh squeezed', 7);
+-- Buddha Bowl (recipe_id = 4)
+(4, 28, 150, 'g', 'rinsed quinoa', 1), -- Quinoa (ID 28)
+(4, 52, 1, 'large', 'cubed and roasted', 2), -- Sweet Potato (ID 52) - Assuming 40 was originally sweet potato
+(4, 37, 200, 'g', 'steamed florets', 3), -- Broccoli (ID 15) - Assuming 37 is the closest to broccoli
+(4, 26, 240, 'g', 'canned, drained', 4), -- Chickpeas (ID 26)
+(4, 43, 1, 'whole', 'sliced', 5), -- Avocado (ID 43)
+(4, 69, 3, 'tbsp', 'for dressing', 6), -- Placeholder for Tahini (Original 39 - Lime Juice)
+(4, 58, 2, 'tbsp', 'fresh squeezed', 7), -- Lemon juice (ID 58)
 
--- Add more recipe ingredients for other recipes (showing pattern)
--- Green Curry ingredients (recipe_id = 16)
-INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit, preparation_notes, ingredient_order) VALUES
-(16, 1, 500, 'g', 'sliced thin', 1),
-(16, 44, 400, 'ml', 'full-fat coconut milk', 2),
-(16, 12, 1, 'large', 'sliced', 3),
-(16, 30, 200, 'g', 'sliced', 4),
-(16, 27, 50, 'g', 'fresh leaves', 5),
-(16, 42, 2, 'tbsp', NULL, 6),
-(16, 39, 1, 'tbsp', NULL, 7);
+-- Green Curry (recipe_id = 16)
+(16, 1, 500, 'g', 'sliced thin', 1), -- Chicken breast (ID 1)
+(16, 62, 400, 'ml', 'full-fat coconut milk', 2), -- Coconut milk (ID 62)
+(16, 44, 1, 'large', 'sliced', 3), -- Zucchini (ID 44) - Assuming 12 was originally Zucchini
+(16, 32, 200, 'g', 'sliced', 4), -- Mushrooms (ID 32)
+(16, 46, 50, 'g', 'fresh leaves', 5), -- Basil (ID 46)
+(16, 60, 2, 'tbsp', NULL, 6), -- Fish sauce (ID 60)
+(16, 59, 1, 'tbsp', NULL, 7); -- Soy sauce (ID 59)
 
--- ============================================
--- RECIPE STEPS DATA
--- ============================================
 
--- Carbonara steps (recipe_id = 1)
+-- Recipe Steps Data
 INSERT INTO Recipe_Steps (recipe_id, step_number, instruction, estimated_time) VALUES
+-- Carbonara steps (recipe_id = 1)
 (1, 1, 'Bring a large pot of salted water to boil. Cook spaghetti according to package directions until al dente.', 12),
 (1, 2, 'While pasta cooks, cut guanciale into small cubes and fry in a large pan until crispy and golden.', 8),
 (1, 3, 'In a large bowl, whisk together eggs, grated pecorino romano, and freshly ground black pepper.', 3),
 (1, 4, 'Reserve 1 cup of starchy pasta water before draining. Add hot pasta directly to the pan with guanciale.', 2),
 (1, 5, 'Remove pan from heat immediately. Pour egg mixture over pasta, tossing vigorously to create a creamy sauce.', 3),
-(1, 6, 'Add pasta water gradually if needed to achieve silky consistency. Serve immediately with extra cheese.', 2);
-
+(1, 6, 'Add pasta water gradually if needed to achieve silky consistency. Serve immediately with extra cheese.', 2),
 -- Pad Thai steps (recipe_id = 2)
-INSERT INTO Recipe_Steps (recipe_id, step_number, instruction, estimated_time) VALUES
 (2, 1, 'Soak rice noodles in warm water for 20-30 minutes until soft and pliable. Drain well.', 25),
 (2, 2, 'Press tofu to remove excess water, then cut into cubes. Pan-fry until golden on all sides.', 8),
 (2, 3, 'Mix fish sauce, tamarind paste, and brown sugar in a small bowl to create the pad thai sauce.', 2),
 (2, 4, 'Heat oil in a wok over high heat. Add drained noodles and sauce, stir-frying for 2-3 minutes.', 3),
 (2, 5, 'Add fried tofu, julienned carrots, and bean sprouts. Continue stir-frying until vegetables are tender-crisp.', 4),
-(2, 6, 'Garnish with crushed peanuts, lime wedges, and fresh cilantro. Serve immediately while hot.', 2);
-
+(2, 6, 'Garnish with crushed peanuts, lime wedges, and fresh cilantro. Serve immediately while hot.', 2),
 -- Tikka Masala steps (recipe_id = 3)
-INSERT INTO Recipe_Steps (recipe_id, step_number, instruction, estimated_time) VALUES
 (3, 1, 'Marinate chicken chunks in yogurt, garam masala, turmeric, and salt for at least 30 minutes.', 30),
 (3, 2, 'Thread marinated chicken onto skewers and grill or broil until cooked through and slightly charred.', 15),
 (3, 3, 'In the same pan, sauté finely chopped onions until golden brown and caramelized.', 12),
@@ -257,10 +262,8 @@ INSERT INTO Recipe_Steps (recipe_id, step_number, instruction, estimated_time) V
 (3, 6, 'Stir in heavy cream and grilled chicken. Simmer for 10 minutes until sauce coats the chicken.', 10),
 (3, 7, 'Garnish with fresh cilantro and serve hot with basmati rice or naan bread.', 2);
 
--- ============================================
--- COMMUNITY POSTS DATA
--- ============================================
 
+-- Community Posts Data
 INSERT INTO Community_Posts (user_id, title, content, recipe_id, view_count) VALUES
 (3, 'The Secret to Perfect Pasta Water', 'After years of making pasta, I''ve learned that the starchy pasta water is liquid gold! Save at least a cup before draining - it''s the key to silky carbonara and cacio e pepe. The starch helps emulsify the sauce and creates that restaurant-quality finish at home.', 1, 234),
 (5, 'Taco Tuesday Revolution: Beyond Ground Beef', 'Who says tacos have to be boring? This week I experimented with carnitas, fish tacos, and even jackfruit for my vegan friends. The key is in the seasoning and don''t forget to warm those tortillas! What''s your most creative taco filling?', 7, 189),
@@ -273,10 +276,8 @@ INSERT INTO Community_Posts (user_id, title, content, recipe_id, view_count) VAL
 (4, 'Street Food Inspiration: Bringing Vietnam Home', 'Missing my travels to Vietnam, so I''re-created pho at home. The secret is charring the aromatics and simmering the broth for hours. It''s a labor of love but so worth it. Food has this amazing ability to transport us to different places and memories.', 10, 256),
 (12, 'Molecular Gastronomy at Home: Spherification Success', 'Finally mastered olive oil caviar using sodium alginate! It''s not as complicated as it sounds, and the wow factor is incredible. Molecular gastronomy isn''t just for fancy restaurants - with the right tools, you can create magic in your home kitchen.', NULL, 167);
 
--- ============================================
--- COMMENTS DATA
--- ============================================
 
+-- Comments Data
 INSERT INTO Comments (post_id, recipe_id, user_id, comment_text) VALUES
 -- Comments on posts
 (1, NULL, 6, 'This is so true! I used to throw away pasta water until I learned this trick. Game changer for sure!'),
@@ -289,7 +290,6 @@ INSERT INTO Comments (post_id, recipe_id, user_id, comment_text) VALUES
 (6, NULL, 3, 'Homemade garam masala is definitely superior. I like adding a bit of star anise to mine for extra warmth.'),
 (7, NULL, 5, 'Your gluten-free recipes are always so good! My celiac friend will love this chocolate cake.'),
 (8, NULL, 1, 'Sourdough is definitely a journey! The satisfaction of baking your own bread is unmatched.'),
-
 -- Comments on recipes
 (NULL, 1, 4, 'Made this carbonara last night and it was perfection! The technique really makes a difference.'),
 (NULL, 1, 7, 'Finally a carbonara recipe that doesn''t scramble the eggs. Thank you for the detailed steps!'),
@@ -302,10 +302,8 @@ INSERT INTO Comments (post_id, recipe_id, user_id, comment_text) VALUES
 (NULL, 8, 9, 'This gluten-free chocolate cake fooled my entire family! Nobody could tell the difference.'),
 (NULL, 17, 12, 'Sourdough bread making is an art form. Your starter feeding schedule tips were very helpful.');
 
--- ============================================
--- RECIPE RATINGS DATA
--- ============================================
 
+-- Recipe Ratings Data
 INSERT INTO Recipe_Ratings (recipe_id, user_id, rating, review_text) VALUES
 (1, 4, 5, 'Absolutely perfect carbonara! The technique explanation made all the difference.'),
 (1, 7, 5, 'Finally mastered carbonara thanks to this recipe. No more scrambled eggs!'),
@@ -327,10 +325,7 @@ INSERT INTO Recipe_Ratings (recipe_id, user_id, rating, review_text) VALUES
 (17, 9, 5, 'Best sourdough recipe I''ve tried. Clear instructions and amazing results.'),
 (20, 8, 4, 'Great way to use up leftover kimchi. Quick and satisfying meal.');
 
--- ============================================
--- RECIPE FAVORITES DATA
--- ============================================
-
+-- Recipe Favorites Data
 INSERT INTO Recipe_Favorites (recipe_id, user_id) VALUES
 (1, 4), (1, 6), (1, 7), (1, 8),
 (3, 2), (3, 8), (3, 11), (3, 12),
@@ -343,44 +338,48 @@ INSERT INTO Recipe_Favorites (recipe_id, user_id) VALUES
 (17, 9), (17, 12),
 (20, 8), (20, 10);
 
--- ============================================
--- EVENTS DATA
--- ============================================
-
+-- Events Data
 INSERT INTO Events (title, slug, description, event_date, start_time, end_time, location, max_participants, current_participants, price, image_url, is_active) VALUES
-('Italian Cooking Masterclass', 'italian-cooking-masterclass', 'Learn to make fresh pasta, perfect risotto, and authentic tiramisu with Chef Marco. Discover the secrets of traditional Italian cooking techniques passed down through generations.', '2024-12-15', '14:00:00', '18:00:00', 'FoodFusion Culinary Studio, Downtown', 12, 8, 89.00, 'images/events/italian-masterclass.jpg', TRUE),
-('Vegan Holiday Baking Workshop', 'vegan-holiday-baking', 'Create delicious plant-based holiday treats including cookies, cakes, and festive desserts. Perfect for those with dietary restrictions or anyone looking to expand their baking repertoire.', '2024-12-18', '10:00:00', '15:00:00', 'FoodFusion Culinary Studio, Downtown', 15, 12, 75.00, 'images/events/vegan-baking.jpg', TRUE),
-('Asian Fusion Night', 'asian-fusion-night', 'Explore the art of fusion cuisine combining traditional Asian flavors with modern Western techniques. Create dishes that bridge cultures and excite the palate.', '2024-12-22', '18:00:00', '21:00:00', 'FoodFusion Culinary Studio, Downtown', 16, 5, 95.00, 'images/events/asian-fusion.jpg', TRUE),
-('New Year Brunch Special', 'new-year-brunch-special', 'Start the year right with elegant brunch recipes including eggs benedict, artisanal breads, and champagne cocktails. Perfect for hosting memorable morning gatherings.', '2025-01-05', '09:00:00', '13:00:00', 'FoodFusion Culinary Studio, Downtown', 20, 3, 65.00, 'images/events/brunch-special.jpg', TRUE),
-('Knife Skills Bootcamp', 'knife-skills-bootcamp', 'Master professional knife techniques for efficient and safe cooking. Learn proper grip, cutting techniques, and knife maintenance from professional chefs.', '2025-01-12', '15:00:00', '18:00:00', 'FoodFusion Culinary Studio, Downtown', 10, 7, 45.00, 'images/events/knife-skills.jpg', TRUE),
-('Fermentation Workshop', 'fermentation-workshop', 'Discover the ancient art of fermentation. Learn to make kimchi, sauerkraut, kombucha, and other fermented foods that promote gut health and incredible flavors.', '2025-01-20', '13:00:00', '17:00:00', 'FoodFusion Culinary Studio, Downtown', 14, 9, 70.00, 'images/events/fermentation.jpg', TRUE),
-('Molecular Gastronomy Experience', 'molecular-gastronomy', 'Explore the science behind cooking with spherification, gelification, and other molecular techniques. Create dishes that challenge perception and delight the senses.', '2025-02-02', '16:00:00', '20:00:00', 'FoodFusion Lab, Innovation Center', 8, 2, 120.00, 'images/events/molecular-gastronomy.jpg', TRUE),
-('BBQ and Smoking Masterclass', 'bbq-smoking-masterclass', 'Learn the art of low and slow cooking with professional BBQ techniques. Master different wood types, temperature control, and signature rubs and sauces.', '2025-02-15', '11:00:00', '16:00:00', 'FoodFusion Outdoor Kitchen, Riverside', 18, 4, 85.00, 'images/events/bbq-masterclass.jpg', TRUE);
+('Thanksgiving Prep Workshop', 'thanksgiving-prep-workshop', 'Master the perfect Thanksgiving feast! Learn to roast the perfect turkey, make silky gravy, and create show-stopping sides. Includes make-ahead tips and timing strategies for stress-free hosting.', '2025-11-08', '09:00:00', '15:00:00', 'FoodFusion Culinary Studio, Downtown', 18, 12, 95.00, 'images/events/thanksgiving-prep.jpg', TRUE),
+('Italian Pasta Making Masterclass', 'italian-pasta-masterclass', 'Join Chef Marco for an authentic Italian pasta experience! Learn to make fresh tagliatelle, filled ravioli, and perfect gnocchi from scratch. Includes wine pairing and traditional sauce techniques.', '2025-11-12', '14:00:00', '18:00:00', 'FoodFusion Culinary Studio, Downtown', 14, 9, 89.00, 'images/events/pasta-masterclass.jpg', TRUE),
+('Korean Night: K-BBQ & Banchan', 'korean-night-kbbq-banchan', 'Dive into Korean cuisine with Chef David! Master Korean BBQ techniques, create authentic banchan (side dishes), and learn the art of kimchi making. Includes soju pairing and table setting traditions.', '2025-11-15', '17:00:00', '21:00:00', 'FoodFusion Asian Kitchen, Eastside', 16, 8, 78.00, 'images/events/korean-night.jpg', TRUE),
+('Plant-Based Holiday Feast', 'plant-based-holiday-feast', 'Create stunning vegan holiday dishes that will impress everyone! Learn to make walnut lentil loaf, cashew cream sauces, and decadent dairy-free desserts. Perfect for mixed dietary gatherings.', '2025-11-19', '10:00:00', '16:00:00', 'FoodFusion Culinary Studio, Downtown', 20, 15, 85.00, 'images/events/vegan-holiday.jpg', TRUE),
+('Knife Skills & Butchery Basics', 'knife-skills-butchery', 'Master professional knife techniques and basic butchery skills! Learn proper cuts, knife maintenance, and how to break down whole chickens and fish. Includes premium knife care kit.', '2025-11-22', '13:00:00', '17:00:00', 'FoodFusion Professional Kitchen, Downtown', 12, 7, 110.00, 'images/events/knife-butchery.jpg', TRUE),
+('Artisan Bread & Sourdough Workshop', 'artisan-bread-sourdough', 'Discover the magic of bread making with Anna! Create your own sourdough starter, learn shaping techniques, and bake artisan loaves. Take home fresh bread and starter culture.', '2025-11-26', '08:00:00', '14:00:00', 'FoodFusion Bakery Studio, Westside', 15, 11, 75.00, 'images/events/sourdough-workshop.jpg', TRUE),
+('Mexican Street Food Fiesta', 'mexican-street-food-fiesta', 'Celebrate authentic Mexican flavors! Learn to make tacos al pastor, elote, tamales, and fresh salsas. Includes mezcal tasting and traditional cooking techniques with Chef Maria.', '2025-11-29', '16:00:00', '20:00:00', 'FoodFusion Outdoor Kitchen, Riverside', 22, 6, 72.00, 'images/events/mexican-fiesta.jpg', TRUE),
+('Holiday Cookie Decorating', 'holiday-cookie-decorating', 'Create beautiful holiday cookies perfect for gifting! Learn royal icing techniques, piping skills, and creative decorating methods. Family-friendly event - kids welcome with adults.', '2025-12-03', '14:00:00', '17:00:00', 'FoodFusion Bakery Studio, Westside', 24, 18, 55.00, 'images/events/cookie-decorating.jpg', TRUE),
+('French Pastry & Dessert Workshop', 'french-pastry-dessert', 'Master classic French pastries with Chef Sarah! Create éclairs, macarons, and tarte tatin. Learn tempering chocolate, making pastry cream, and professional presentation techniques.', '2025-12-06', '09:00:00', '15:00:00', 'FoodFusion Pastry Studio, Downtown', 12, 5, 125.00, 'images/events/french-pastry.jpg', TRUE),
+('Indian Curry & Spice Blending', 'indian-curry-spice-blending', 'Explore the depths of Indian cuisine with Raj! Learn to toast and blend whole spices, create authentic curries, and master tandoori techniques. Includes spice kit to take home.', '2025-12-10', '17:00:00', '21:00:00', 'FoodFusion Spice Kitchen, Downtown', 16, 12, 82.00, 'images/events/indian-spices.jpg', TRUE),
+('Holiday Cocktails & Appetizers', 'holiday-cocktails-appetizers', 'Perfect your party hosting skills! Learn to craft seasonal cocktails, elegant canapés, and impressive appetizers. Includes presentation tips and party planning strategies.', '2025-12-13', '18:00:00', '22:00:00', 'FoodFusion Event Space, Downtown', 20, 14, 68.00, 'images/events/holiday-cocktails.jpg', TRUE),
+('Chocolate Making Workshop', 'chocolate-making-workshop', 'Indulge in the art of chocolate! Learn tempering, molding, and creating filled chocolates. Make truffles, bark, and bonbons perfect for holiday gifting. Includes premium chocolate kit.', '2025-12-17', '13:00:00', '18:00:00', 'FoodFusion Chocolate Lab, Innovation Center', 14, 8, 95.00, 'images/events/chocolate-workshop.jpg', TRUE),
+('New Year''s Eve Elegant Dinner', 'new-years-eve-elegant-dinner', 'Ring in 2026 with style! Learn to create an elegant 5-course dinner menu featuring beef wellington, lobster bisque, and champagne desserts. Perfect for impressive entertaining.', '2025-12-20', '15:00:00', '20:00:00', 'FoodFusion Fine Dining Studio, Downtown', 10, 3, 150.00, 'images/events/nye-dinner.jpg', TRUE),
+('Family Pizza Making Fun', 'family-pizza-making', 'Fun for the whole family! Learn to make pizza dough from scratch, create custom toppings, and use traditional wood-fired techniques. Each family makes multiple pizzas to enjoy together.', '2025-12-23', '11:00:00', '15:00:00', 'FoodFusion Pizza Kitchen, Riverside', 30, 22, 45.00, 'images/events/family-pizza.jpg', TRUE),
+('Molecular Mixology Experience', 'molecular-mixology', 'Push the boundaries of cocktail creation! Learn spherification, smoking techniques, and edible garnishes. Create Instagram-worthy drinks using molecular gastronomy techniques.', '2025-12-27', '19:00:00', '23:00:00', 'FoodFusion Innovation Lab, Innovation Center', 12, 4, 115.00, 'images/events/molecular-mixology.jpg', TRUE),
+('Comfort Food Around the World', 'comfort-food-world', 'Explore global comfort foods! Make Japanese ramen, Italian risotto, American mac and cheese, and Indian dal. Learn how different cultures define comfort through food.', '2025-12-30', '12:00:00', '17:00:00', 'FoodFusion International Kitchen, Downtown', 18, 9, 88.00, 'images/events/comfort-food-world.jpg', TRUE);
 
--- ============================================
--- RESOURCES DATA
--- ============================================
+INSERT INTO resources (user_id, title, description, file_path, category_id, type_id)
+VALUES
+(2, 'Knife Skills Tutorial', 'Learn essential chopping and slicing techniques.', 'videos/knife_skills.mp4', 1, 4),
+(2, 'Vegan Pasta Recipe Card', 'Printable recipe card for vegan pasta lovers.', 'files/vegan_pasta.pdf', 1, 5),
+(2, 'Baking Basics PDF', 'Step-by-step guide to baking bread at home.', 'files/baking_basics.pdf', 1, 1),
+(2, 'Healthy Cooking Video', 'Quick and healthy meals in 30 minutes.', 'videos/healthy_cooking.mp4', 1, 2),
+(2, 'Grilling Techniques Tutorial', 'Master grilling meat and vegetables.', 'videos/grilling_tutorial.mp4', 1, 4),
+(2, 'Salad Dressing Infographic', 'Quick guide to making 5 types of salad dressings.', 'images/salad_dressings.png', 1, 3),
+(2, 'Soups & Stocks PDF', 'Essential guide to preparing soups and stock bases.', 'files/soups_stocks.pdf', 1, 1),
+(2, 'Pasta Making Video', 'Learn to make fresh pasta from scratch.', 'videos/pasta_making.mp4', 1, 2),
+(2, 'Dessert Recipe Card', 'Printable dessert recipe for quick sweets.', 'files/dessert_card.pdf', 1, 5);
 
-INSERT INTO Resources (resource_type, title, description, file_url, file_size, file_type, download_count, is_active) VALUES
-('culinary', 'Essential Knife Skills Guide', 'Comprehensive guide covering knife selection, proper grip, basic cuts, and maintenance techniques for home cooks.', 'resources/guides/knife-skills-guide.pdf', 2048576, 'application/pdf', 156, TRUE),
-('culinary', 'Spice Pairing Chart', 'Visual chart showing which spices work best together, organized by cuisine type and flavor profiles.', 'resources/charts/spice-pairing-chart.pdf', 1024768, 'application/pdf', 234, TRUE),
-('culinary', 'Cooking Temperature Guide', 'Safety reference for proper cooking temperatures for meats, poultry, and seafood with visual doneness indicators.', 'resources/guides/cooking-temperatures.pdf', 856432, 'application/pdf', 189, TRUE),
-('culinary', 'Mother Sauces Mastery', 'Step-by-step guide to the five French mother sauces and their derivative sauces with troubleshooting tips.', 'resources/guides/mother-sauces.pdf', 1536789, 'application/pdf', 167, TRUE),
-('culinary', 'Bread Baking Troubleshooting', 'Common bread baking problems and solutions, from dense loaves to overproofing issues.', 'resources/guides/bread-troubleshooting.pdf', 1203456, 'application/pdf', 198, TRUE),
-('culinary', 'Meal Planning Template', 'Customizable weekly meal planning template with shopping list generator and prep schedule.', 'resources/templates/meal-planning-template.pdf', 512345, 'application/pdf', 312, TRUE),
-('culinary', 'Seasonal Cooking Calendar', 'Month-by-month guide to seasonal produce, suggested recipes, and preservation techniques.', 'resources/guides/seasonal-cooking.pdf', 1876543, 'application/pdf', 145, TRUE),
-('culinary', 'Fermentation Starter Guide', 'Beginner-friendly guide to starting your fermentation journey with safety guidelines and basic recipes.', 'resources/guides/fermentation-basics.pdf', 1345678, 'application/pdf', 134, TRUE),
-('educational', 'Food Safety Guidelines', 'Comprehensive food safety handbook covering storage, preparation, and sanitation practices for home kitchens.', 'resources/education/food-safety.pdf', 2234567, 'application/pdf', 278, TRUE),
-('educational', 'Nutrition Basics Infographic', 'Colorful infographic explaining macronutrients, micronutrients, and balanced eating principles.', 'resources/education/nutrition-basics.pdf', 789432, 'application/pdf', 223, TRUE),
-('educational', 'Kitchen Equipment Essentials', 'Guide to must-have kitchen tools and equipment with buying recommendations for different budgets.', 'resources/education/kitchen-equipment.pdf', 1567890, 'application/pdf', 201, TRUE),
-('educational', 'Sustainable Cooking Practices', 'Tips for reducing food waste, choosing sustainable ingredients, and eco-friendly cooking methods.', 'resources/education/sustainable-cooking.pdf', 1098765, 'application/pdf', 167, TRUE),
-('educational', 'Food Storage and Preservation', 'Complete guide to proper food storage, freezing techniques, and extending ingredient freshness.', 'resources/education/food-storage.pdf', 1432109, 'application/pdf', 189, TRUE),
-('educational', 'Cooking Measurement Conversions', 'Handy reference for converting between metric and imperial measurements, with volume and weight equivalents.', 'resources/education/measurement-conversions.pdf', 456789, 'application/pdf', 345, TRUE);
+INSERT INTO resources (user_id, title, description, file_path, category_id, type_id)
+VALUES
+(3, 'Renewable Energy Infographic', 'A visual guide comparing solar, wind, and hydro power.', 'files/renewable_infographic.png', 2, 3),
+(3, 'Solar Energy Basics PDF', 'Introduction to solar panels and efficiency.', 'files/solar_basics.pdf', 2, 1),
+(3, 'Wind Power Video', 'Explains how wind turbines generate electricity.', 'videos/wind_power.mp4', 2, 2),
+(3, 'Energy Efficiency Tutorial', 'Simple steps to reduce household energy use.', 'videos/energy_efficiency.mp4', 2, 4),
+(3, 'Climate Change Infographic', 'Illustrates greenhouse effect and solutions.', 'images/climate_change.png', 2, 3),
+(3, 'Hydropower PDF', 'Overview of hydropower plants and efficiency.', 'files/hydropower.pdf', 2, 1),
+(3, 'Sustainable Living Video', 'Practical tips for a greener lifestyle.', 'videos/sustainable_living.mp4', 2, 2);
 
--- ============================================
--- USER LOGIN ATTEMPTS DATA (for security tracking)
--- ============================================
-
+-- User Login Attempts Data
 INSERT INTO User_Login_Attempts (user_id, ip_address, attempted_at, success, user_agent) VALUES
 (1, '192.168.1.100', '2024-11-20 08:30:15', TRUE, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'),
 (2, '10.0.0.50', '2024-11-20 09:15:22', TRUE, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'),
@@ -390,10 +389,7 @@ INSERT INTO User_Login_Attempts (user_id, ip_address, attempted_at, success, use
 (5, '10.0.0.75', '2024-11-20 12:31:12', FALSE, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'),
 (5, '10.0.0.75', '2024-11-20 12:31:45', TRUE, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36');
 
--- ============================================
--- CONTACT MESSAGES DATA
--- ============================================
-
+-- Contact Messages Data
 INSERT INTO Contacts (name, email, subject, message, status, priority, assigned_to) VALUES
 ('Alice Cooper', 'alice.cooper@email.com', 'Recipe Request: More Gluten-Free Desserts', 'Hi! I absolutely love your website and the community here. I have celiac disease and I''m always looking for new gluten-free dessert recipes. Your chocolate cake recipe was incredible! Could you please add more gluten-free dessert options? I''d especially love to see recipes for cookies, pies, and holiday treats. Thank you so much for creating such an inclusive platform!', 'in_progress', 'medium', 2),
 ('Bob Martinez', 'bob.martinez@email.com', 'Private Cooking Class Inquiry', 'Hello! I''m very interested in your Italian cooking masterclass, but I was wondering if you offer private sessions? I''d like to book a surprise cooking lesson for my wife''s 50th birthday. She''s been wanting to learn how to make fresh pasta for years. Could we arrange something special? I''m flexible with dates and willing to pay premium rates for a personalized experience.', 'new', 'high', NULL),
@@ -404,89 +400,82 @@ INSERT INTO Contacts (name, email, subject, message, status, priority, assigned_
 ('Grace Kim', 'grace.kim@email.com', 'Dietary Restriction Suggestions', 'I''ve been following your site for months and love the variety of recipes! As someone with multiple food allergies (nuts, shellfish, eggs), I sometimes struggle to find suitable recipes. Would it be possible to add more detailed allergen information to recipes? Maybe tags or filters for common allergens? This would make it so much easier for people like me to find safe recipes to try. Thank you for considering this suggestion!', 'new', 'low', NULL);
 
 -- ============================================
--- DATA SUMMARY AND VERIFICATION
+-- 6. CREATE VIEWS AND TRIGGERS
 -- ============================================
 
--- Display comprehensive summary of all inserted data
-SELECT 'FoodFusion Normalized Database - Sample Data Insertion Complete!' as Status;
+-- Recipe summary view with ratings
+CREATE VIEW Recipe_Summary AS
+SELECT 
+    r.recipe_id,
+    r.title,
+    r.slug,
+    r.description,
+    r.image_url,
+    ct.cuisine_name,
+    dt.dietary_name,
+    rc.category_name,
+    r.difficulty,
+    r.servings,
+    r.prep_time,
+    r.cook_time,
+    r.total_time,
+    r.view_count,
+    r.is_featured,
+    CONCAT(u.first_name, ' ', u.last_name) as author_name,
+    AVG(rt.rating) as average_rating,
+    COUNT(rt.rating_id) as rating_count,
+    COUNT(rf.favorite_id) as favorite_count,
+    r.created_at,
+    r.updated_at
+FROM Recipes r
+LEFT JOIN Users u ON r.user_id = u.user_id
+LEFT JOIN Cuisine_Types ct ON r.cuisine_id = ct.cuisine_id
+LEFT JOIN Dietary_Types dt ON r.dietary_id = dt.dietary_id
+LEFT JOIN Recipe_Categories rc ON r.category_id = rc.category_id
+LEFT JOIN Recipe_Ratings rt ON r.recipe_id = rt.recipe_id
+LEFT JOIN Recipe_Favorites rf ON r.recipe_id = rf.recipe_id
+WHERE r.is_published = TRUE
+GROUP BY r.recipe_id;
 
+-- User activity summary
+CREATE VIEW User_Activity_Summary AS
 SELECT 
-    'LOOKUP TABLES' as Category,
-    'Cuisine_Types' as Table_Name, 
-    COUNT(*) as Record_Count,
-    'Foundation data for recipe categorization' as Purpose
-FROM Cuisine_Types
-UNION ALL
-SELECT '', 'Dietary_Types', COUNT(*), 'Dietary preference classifications' FROM Dietary_Types
-UNION ALL
-SELECT '', 'Recipe_Categories', COUNT(*), 'Recipe type organization' FROM Recipe_Categories
-UNION ALL
-SELECT '', 'Ingredients', COUNT(*), 'Master ingredient list for consistency' FROM Ingredients
-UNION ALL
-SELECT 'MAIN TABLES', 'Users', COUNT(*), 'User accounts and profiles' FROM Users
-UNION ALL
-SELECT '', 'Recipes', COUNT(*), 'Recipe collection with normalized references' FROM Recipes
-UNION ALL
-SELECT '', 'Recipe_Ingredients', COUNT(*), 'Ingredient lists for recipes' FROM Recipe_Ingredients
-UNION ALL
-SELECT '', 'Recipe_Steps', COUNT(*), 'Cooking instructions' FROM Recipe_Steps
-UNION ALL
-SELECT '', 'Community_Posts', COUNT(*), 'User-generated content' FROM Community_Posts
-UNION ALL
-SELECT '', 'Comments', COUNT(*), 'User interactions and feedback' FROM Comments
-UNION ALL
-SELECT 'ENGAGEMENT', 'Recipe_Ratings', COUNT(*), 'User ratings and reviews' FROM Recipe_Ratings
-UNION ALL
-SELECT '', 'Recipe_Favorites', COUNT(*), 'Saved recipes by users' FROM Recipe_Favorites
-UNION ALL
-SELECT 'PLATFORM FEATURES', 'Events', COUNT(*), 'Cooking classes and workshops' FROM Events
-UNION ALL
-SELECT '', 'Resources', COUNT(*), 'Downloadable cooking resources' FROM Resources
-UNION ALL
-SELECT '', 'Contacts', COUNT(*), 'Customer inquiries and feedback' FROM Contacts
-UNION ALL
-SELECT 'SECURITY', 'User_Login_Attempts', COUNT(*), 'Authentication tracking' FROM User_Login_Attempts;
+    u.user_id,
+    u.username,
+    CONCAT(u.first_name, ' ', u.last_name) as full_name,
+    COUNT(DISTINCT r.recipe_id) as recipes_created,
+    COUNT(DISTINCT cp.post_id) as posts_created,
+    COUNT(DISTINCT c.comment_id) as comments_made,
+    COUNT(DISTINCT rt.rating_id) as ratings_given,
+    u.created_at as member_since
+FROM Users u
+LEFT JOIN Recipes r ON u.user_id = r.user_id
+LEFT JOIN Community_Posts cp ON u.user_id = cp.user_id
+LEFT JOIN Comments c ON u.user_id = c.user_id
+LEFT JOIN Recipe_Ratings rt ON u.user_id = rt.user_id
+WHERE u.is_active = TRUE
+GROUP BY u.user_id;
 
--- Verification queries to check data relationships
-SELECT 
-    'DATA RELATIONSHIPS VERIFICATION' as Check_Type,
-    'Recipes with complete ingredient lists' as Description,
-    COUNT(DISTINCT r.recipe_id) as Count
-FROM Recipes r 
-INNER JOIN Recipe_Ingredients ri ON r.recipe_id = ri.recipe_id
-WHERE r.recipe_id IN (1,2,3,4,16)
-UNION ALL
-SELECT 
-    '',
-    'Recipes with step-by-step instructions',
-    COUNT(DISTINCT r.recipe_id)
-FROM Recipes r 
-INNER JOIN Recipe_Steps rs ON r.recipe_id = rs.recipe_id
-WHERE r.recipe_id IN (1,2,3)
-UNION ALL
-SELECT 
-    '',
-    'Users with recipe contributions',
-    COUNT(DISTINCT u.user_id)
-FROM Users u 
-INNER JOIN Recipes r ON u.user_id = r.user_id
-UNION ALL
-SELECT 
-    '',
-    'Recipes with ratings',
-    COUNT(DISTINCT r.recipe_id)
-FROM Recipes r 
-INNER JOIN Recipe_Ratings rr ON r.recipe_id = rr.recipe_id
-UNION ALL
-SELECT 
-    '',
-    'Active upcoming events',
-    COUNT(*)
-FROM Events 
-WHERE event_date >= CURDATE() AND is_active = TRUE;
+-- TRIGGERS
+DELIMITER //
 
--- Final success message
-SELECT 
-    'SUCCESS!' as Status,
-    'Your FoodFusion database is now fully populated with normalized sample data.' as Message,
-    'Ready for PHP application development and testing.' as Next_Step;
+-- Update recipe total time when prep or cook time changes
+CREATE TRIGGER update_recipe_participants
+AFTER INSERT ON Recipe_Ratings
+FOR EACH ROW
+BEGIN
+    -- Could add logic here to update recipe popularity scores
+    UPDATE Recipes 
+    SET updated_at = CURRENT_TIMESTAMP 
+    WHERE recipe_id = NEW.recipe_id;
+END//
+
+-- Prevent self-referencing comments
+CREATE TRIGGER prevent_self_parent_comment
+BEFORE INSERT ON Comments
+FOR EACH ROW
+BEGIN
+    IF NEW.comment_id = NEW.parent_comment_id THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Comment cannot be its own parent';
+    END IF;
+END//

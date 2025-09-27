@@ -272,22 +272,31 @@ CREATE TABLE Events (
 );
 
 -- 15. Enhanced Resources
-CREATE TABLE Resources (
-    resource_id INT AUTO_INCREMENT PRIMARY KEY,
-    resource_type ENUM('culinary','educational') NOT NULL,
-    title VARCHAR(150) NOT NULL,
-    description TEXT,
-    file_url VARCHAR(255) NOT NULL,
-    file_size INT, -- in bytes
-    file_type VARCHAR(50), -- MIME type
-    download_count INT DEFAULT 0,
-    is_active BOOLEAN DEFAULT TRUE,
-    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    INDEX idx_resource_type (resource_type),
-    INDEX idx_active_resources (is_active)
+CREATE TABLE resource_categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(100) NOT NULL
 );
+
+CREATE TABLE resource_types (
+    type_id INT AUTO_INCREMENT PRIMARY KEY,
+    type_name VARCHAR(100) NOT NULL
+);
+
+
+CREATE TABLE resources (
+    resource_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL, -- links to uploader/author
+    title VARCHAR(255) NOT NULL,
+    description TEXT,
+    file_path VARCHAR(255),  -- or external URL
+    category_id INT NOT NULL,
+    type_id INT NOT NULL,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id),
+    FOREIGN KEY (category_id) REFERENCES resource_categories(category_id),
+    FOREIGN KEY (type_id) REFERENCES resource_types(type_id)
+);
+
 
 -- 16. Enhanced Contacts
 CREATE TABLE Contacts (

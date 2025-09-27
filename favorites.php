@@ -13,10 +13,10 @@ $pdo = getDB();
 
 // Fetch favorite recipes for the user
 $stmt = $pdo->prepare(
-    "SELECT r.recipe_id, r.title, r.description 
+    "SELECT r.recipe_id, r.title, r.description, r.slug, r.image_url 
      FROM Recipes r
-     JOIN UserFavorites uf ON r.recipe_id = uf.recipe_id
-     WHERE uf.user_id = ?"
+     JOIN Recipe_Favorites rf ON r.recipe_id = rf.recipe_id
+     WHERE rf.user_id = ?"
 );
 $stmt->execute([$user_id]);
 $recipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -35,7 +35,7 @@ $recipes = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <?php else: ?>
             <?php foreach ($recipes as $r): ?>
                 <li>
-                    <strong><?= htmlspecialchars($r['title']) ?></strong><br>
+                    <a href="recipe-detail.php?slug=<?= urlencode($r['slug']) ?>"><strong><?= htmlspecialchars($r['title']) ?></strong></a><br>
                     <?= htmlspecialchars($r['description']) ?>
                 </li>
             <?php endforeach; ?>

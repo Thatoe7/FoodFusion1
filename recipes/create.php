@@ -12,9 +12,23 @@ if (!isLoggedIn()) {
 $user = getCurrentUser();
 $pdo = getDB();
 
+// Fetch lookup data for dropdowns
+$cuisines = $pdo->query("SELECT * FROM Cuisine_Types ORDER BY cuisine_name")->fetchAll();
+$dietary_types = $pdo->query("SELECT * FROM Dietary_Types ORDER BY dietary_name")->fetchAll();
+$categories = $pdo->query("SELECT * FROM Recipe_Categories ORDER BY category_name")->fetchAll();
+
 // Handle form submission
 $success_message = '';
 $error_message = '';
+
+// Function to create a URL-friendly slug
+function createSlug($string) {
+    $string = strtolower($string);
+    $string = preg_replace('/[^a-z0-9_\s-]/', '', $string);
+    $string = preg_replace('/[\s-]+/', '-', $string);
+    $string = trim($string, '-');
+    return $string;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Handle image upload
@@ -33,46 +47,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validate and sanitize input
     $title = trim($_POST['title'] ?? '');
+    $slug = createSlug($title);
     $description = trim($_POST['description'] ?? '');
-    $cuisine_type = trim($_POST['cuisine_type'] ?? '');
-    $dietary_type = trim($_POST['dietary_type'] ?? '');
+    $cuisine_id = intval($_POST['cuisine_id'] ?? 0);
+    $dietary_id = intval($_POST['dietary_id'] ?? 0);
+    $category_id = intval($_POST['category_id'] ?? 0);
     $difficulty = $_POST['difficulty'] ?? '';
     $servings = intval($_POST['servings'] ?? 0);
     $prep_time = intval($_POST['prep_time'] ?? 0);
     $cook_time = intval($_POST['cook_time'] ?? 0);
     $ingredients = $_POST['ingredients'] ?? [];
+    $quantities = $_POST['quantities'] ?? [];
+    $units = $_POST['units'] ?? [];
     $instructions = $_POST['instructions'] ?? [];
     
     // Basic validation
     $errors = [];
     
-    if (empty($title)) {
-        $errors[] = 'Recipe title is required.';
-    }
-    
-    if (empty($description)) {
-        $errors[] = 'Recipe description is required.';
-    }
-    
-    if (empty($cuisine_type)) {
-        $errors[] = 'Cuisine type is required.';
-    }
-    
-    if (empty($difficulty) || !in_array($difficulty, ['Easy', 'Medium', 'Hard'])) {
-        $errors[] = 'Please select a valid difficulty level.';
-    }
-    
-    if ($servings <= 0) {
-        $errors[] = 'Number of servings must be greater than 0.';
-    }
-    
-    if (count(array_filter($ingredients)) < 2) {
-        $errors[] = 'Please add at least 2 ingredients.';
-    }
-    
-    if (count(array_filter($instructions)) < 2) {
-        $errors[] = 'Please add at least 2 cooking steps.';
-    }
+    if (empty($title)) $errors[] = 'Recipe title is required.';
+    if (empty($description)) $errors[] = 'Recipe description is required.';
+    if (empty($cuisine_id)) $errors[] = 'Cuisine type is required.';
+    if (empty($category_id)) $errors[] = 'Recipe category is required.';
+    if (empty($difficulty) || !in_array($difficulty, ['Easy', 'Medium', 'Hard'])) $errors[] = 'Please select a valid difficulty level.';
+    if ($servings <= 0) $errors[] = 'Number of servings must be greater than 0.';
+    if (count(array_filter($ingredients)) < 1) $errors[] = 'Please add at least 1 ingredient.';
+    if (count(array_filter($instructions)) < 1) $errors[] = 'Please add at least 1 cooking step.';
     
     if (empty($errors)) {
         try {
@@ -80,39 +79,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             // Insert recipe
             $stmt = $pdo->prepare("
-                INSERT INTO Recipes (title, description, cuisine_type, dietary_type, difficulty, 
-                                   servings, prep_time, cook_time, user_id, image_url, created_at) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+                INSERT INTO Recipes (title, slug, description, cuisine_id, dietary_id, category_id, difficulty, 
+                                   servings, prep_time, cook_time, user_id, image_url, is_published, created_at) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, NOW())
             ");
             
             $stmt->execute([
-                $title, $description, $cuisine_type, 
-                $dietary_type ?: null, $difficulty, 
+                $title, $slug, $description, $cuisine_id, 
+                $dietary_id ?: null, $category_id, $difficulty, 
                 $servings, $prep_time, $cook_time, $user['user_id'], $image_url
             ]);
             
             $recipe_id = $pdo->lastInsertId();
             
             // Insert ingredients
-            $ingredient_stmt = $pdo->prepare("
-                INSERT INTO Recipe_Ingredients (recipe_id, ingredient_name, quantity) 
-                VALUES (?, ?, ?)
-            ");
-            
-            foreach ($ingredients as $index => $ingredient) {
-                $ingredient = trim($ingredient);
-                if (!empty($ingredient)) {
-                    $quantities = $_POST['quantities'] ?? [];
-                    $quantity = trim($quantities[$index] ?? '');
-                    $ingredient_stmt->execute([$recipe_id, $ingredient, $quantity]);
+            $ingredient_stmt = $pdo->prepare("INSERT INTO Ingredients (ingredient_name) VALUES (?) ON DUPLICATE KEY UPDATE ingredient_id=LAST_INSERT_ID(ingredient_id)");
+            $recipe_ingredient_stmt = $pdo->prepare("INSERT INTO Recipe_Ingredients (recipe_id, ingredient_id, quantity, unit) VALUES (?, ?, ?, ?)");
+
+            foreach ($ingredients as $index => $ingredient_name) {
+                $ingredient_name = trim($ingredient_name);
+                if (!empty($ingredient_name)) {
+                    // Get or create ingredient_id
+                    $ingredient_stmt->execute([$ingredient_name]);
+                    $ingredient_id = $pdo->lastInsertId();
+                    
+                    $quantity = floatval($quantities[$index] ?? 0);
+                    $unit = trim($units[$index] ?? '');
+                    
+                    $recipe_ingredient_stmt->execute([$recipe_id, $ingredient_id, $quantity, $unit]);
                 }
             }
             
             // Insert instructions
-            $instruction_stmt = $pdo->prepare("
-                INSERT INTO Recipe_Steps (recipe_id, step_number, instruction) 
-                VALUES (?, ?, ?)
-            ");
+            $instruction_stmt = $pdo->prepare("INSERT INTO Recipe_Steps (recipe_id, step_number, instruction) VALUES (?, ?, ?)");
             
             $step_number = 1;
             foreach ($instructions as $instruction) {
@@ -124,10 +123,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             
             $pdo->commit();
-            $success_message = 'Recipe created successfully!';
             
             // Redirect after successful creation
-            header("Location: ../recipe-detail.php?id=" . $recipe_id);
+            header("Location: ../recipe-detail.php?slug=" . $slug);
             exit();
             
         } catch (Exception $e) {
@@ -456,7 +454,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .ingredient-inputs {
             display: grid;
-            grid-template-columns: 1fr 120px;
+            grid-template-columns: 1.5fr 0.6fr 0.9fr;
             gap: 0.5rem;
         }
 
@@ -774,32 +772,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label required">Cuisine Type</label>
-                        <select name="cuisine_type" class="form-input form-select" required>
+                        <select name="cuisine_id" class="form-input form-select" required>
                             <option value="">Select Cuisine</option>
-                            <option value="Italian" <?php echo ($_POST['cuisine_type'] ?? '') === 'Italian' ? 'selected' : ''; ?>>Italian</option>
-                            <option value="Chinese" <?php echo ($_POST['cuisine_type'] ?? '') === 'Chinese' ? 'selected' : ''; ?>>Chinese</option>
-                            <option value="Mexican" <?php echo ($_POST['cuisine_type'] ?? '') === 'Mexican' ? 'selected' : ''; ?>>Mexican</option>
-                            <option value="Indian" <?php echo ($_POST['cuisine_type'] ?? '') === 'Indian' ? 'selected' : ''; ?>>Indian</option>
-                            <option value="French" <?php echo ($_POST['cuisine_type'] ?? '') === 'French' ? 'selected' : ''; ?>>French</option>
-                            <option value="Japanese" <?php echo ($_POST['cuisine_type'] ?? '') === 'Japanese' ? 'selected' : ''; ?>>Japanese</option>
-                            <option value="Thai" <?php echo ($_POST['cuisine_type'] ?? '') === 'Thai' ? 'selected' : ''; ?>>Thai</option>
-                            <option value="Mediterranean" <?php echo ($_POST['cuisine_type'] ?? '') === 'Mediterranean' ? 'selected' : ''; ?>>Mediterranean</option>
-                            <option value="American" <?php echo ($_POST['cuisine_type'] ?? '') === 'American' ? 'selected' : ''; ?>>American</option>
-                            <option value="Korean" <?php echo ($_POST['cuisine_type'] ?? '') === 'Korean' ? 'selected' : ''; ?>>Korean</option>
-                            <option value="International" <?php echo ($_POST['cuisine_type'] ?? '') === 'International' ? 'selected' : ''; ?>>International</option>
+                            <?php foreach ($cuisines as $cuisine): ?>
+                                <option value="<?php echo (int)$cuisine['cuisine_id']; ?>" <?php echo ((int)($cuisine_id ?? 0) === (int)$cuisine['cuisine_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label class="form-label">Dietary Type</label>
-                        <select name="dietary_type" class="form-input form-select">
+                        <select name="dietary_id" class="form-input form-select">
                             <option value="">No Restrictions</option>
-                            <option value="Vegetarian" <?php echo ($_POST['dietary_type'] ?? '') === 'Vegetarian' ? 'selected' : ''; ?>>Vegetarian</option>
-                            <option value="Vegan" <?php echo ($_POST['dietary_type'] ?? '') === 'Vegan' ? 'selected' : ''; ?>>Vegan</option>
-                            <option value="Gluten-Free" <?php echo ($_POST['dietary_type'] ?? '') === 'Gluten-Free' ? 'selected' : ''; ?>>Gluten-Free</option>
-                            <option value="Dairy-Free" <?php echo ($_POST['dietary_type'] ?? '') === 'Dairy-Free' ? 'selected' : ''; ?>>Dairy-Free</option>
-                            <option value="Keto" <?php echo ($_POST['dietary_type'] ?? '') === 'Keto' ? 'selected' : ''; ?>>Keto</option>
-                            <option value="Paleo" <?php echo ($_POST['dietary_type'] ?? '') === 'Paleo' ? 'selected' : ''; ?>>Paleo</option>
+                            <?php foreach ($dietary_types as $dietary): ?>
+                                <option value="<?php echo (int)$dietary['dietary_id']; ?>" <?php echo ((int)($dietary_id ?? 0) === (int)$dietary['dietary_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($dietary['dietary_name']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label required">Recipe Category</label>
+                        <select name="category_id" class="form-input form-select" required>
+                            <option value="">Select Category</option>
+                            <?php foreach ($categories as $category): ?>
+                                <option value="<?php echo (int)$category['category_id']; ?>" <?php echo ((int)($category_id ?? 0) === (int)$category['category_id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($category['category_name']); ?>
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
@@ -846,6 +851,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php 
                     $ingredients = $_POST['ingredients'] ?? ['', ''];
                     $quantities = $_POST['quantities'] ?? ['', ''];
+                    $units = $_POST['units'] ?? ['', ''];
                     
                     for ($i = 0; $i < max(2, count($ingredients)); $i++): 
                     ?>
@@ -856,9 +862,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <input type="text" name="ingredients[]" class="form-input" 
                                            placeholder="e.g. All-purpose flour" 
                                            value="<?php echo htmlspecialchars($ingredients[$i] ?? ''); ?>">
-                                    <input type="text" name="quantities[]" class="form-input" 
-                                           placeholder="e.g. 2 cups" 
+                                    <input type="number" step="0.01" name="quantities[]" class="form-input" 
+                                           placeholder="e.g. 2" 
                                            value="<?php echo htmlspecialchars($quantities[$i] ?? ''); ?>">
+                                    <input type="text" name="units[]" class="form-input" 
+                                           placeholder="e.g. cups, g, ml" 
+                                           value="<?php echo htmlspecialchars(($units[$i] ?? '') ?: ''); ?>">
                                 </div>
                             </div>
                             <?php if ($i >= 2): ?>
@@ -950,7 +959,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="item-content">
                     <div class="ingredient-inputs">
                         <input type="text" name="ingredients[]" class="form-input" placeholder="e.g. All-purpose flour">
-                        <input type="text" name="quantities[]" class="form-input" placeholder="e.g. 2 cups">
+                        <input type="number" step="0.01" name="quantities[]" class="form-input" placeholder="e.g. 2">
+                        <input type="text" name="units[]" class="form-input" placeholder="e.g. cups, g, ml">
                     </div>
                 </div>
                 <button type="button" class="remove-btn" onclick="removeIngredient(this)">

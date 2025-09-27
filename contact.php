@@ -121,11 +121,11 @@ if (!isset($_SESSION['csrf_token'])) {
     
     <style>
         :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
+            --primary-bg: #FAFBFC;
+            --primary-text: #2C3E50;
+            --secondary-text: #7F8C8D;
+            --accent-color: #6C5CE7;
+            --hover-color: #A29BFE;
             --divider-color: #E0E0E0;
             --card-shadow: rgba(0, 0, 0, 0.05);
             --transition: all 0.3s ease;
