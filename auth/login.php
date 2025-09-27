@@ -67,20 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/jevelin-theme.css">
     
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --card-shadow: rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
-        }
+        /* Login Page Specific Styles */
 
         * {
             margin: 0;
@@ -90,20 +80,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            color: var(--primary-text);
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #e9ecef 100%);
+            color: var(--text-primary);
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem;
+            padding: var(--space-8);
         }
 
         .auth-container {
-            background: var(--primary-bg);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px var(--card-shadow);
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-dark);
             overflow: hidden;
             width: 100%;
             max-width: 900px;
@@ -113,14 +103,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .auth-visual {
-            background: linear-gradient(135deg, var(--accent-color) 0%, var(--hover-color) 100%);
+            background: linear-gradient(135deg, var(--accent-color) 0%, var(--accent-dark) 100%);
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
+            color: var(--white);
             text-align: center;
-            padding: 2rem;
+            padding: var(--space-8);
         }
 
         .auth-visual::before {

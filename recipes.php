@@ -74,392 +74,379 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recipe Collection - FoodFusion</title>
+    <meta name="description" content="Discover delicious recipes from our global community of food enthusiasts. Browse by cuisine, dietary preferences, and difficulty level.">
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/header.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Jevelin Theme CSS -->
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
-            --transition: all 0.3s ease;
-            --success-color: #55da5cff;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* Page-specific styles */
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
-            line-height: 1.6;
             padding-top: 80px;
         }
-
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--primary-text);
-            border: 2px solid var(--divider-color);
-        }
-
+        
         /* Page Header */
         .page-header {
-            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
-            padding: 3rem 0 2rem;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            padding: var(--space-16) 0 var(--space-12);
             text-align: center;
+            position: relative;
+            overflow: hidden;
         }
-
+        
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23e9ecef" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.5;
+        }
+        
         .page-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 3rem;
+            font-size: var(--text-5xl);
             font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-color) 100%);
+            margin-bottom: var(--space-4);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-color) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+            position: relative;
+            z-index: 1;
         }
-
+        
         .page-subtitle {
-            font-size: 1.2rem;
-            color: var(--secondary-text);
+            font-size: var(--text-xl);
+            color: var(--text-secondary);
             max-width: 600px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
-
+        
         /* Filters Section */
         .filters-section {
-            background: white;
-            padding: 2rem 0;
-            border-bottom: 1px solid var(--divider-color);
+            background: var(--white);
+            padding: var(--space-8) 0;
+            border-bottom: 1px solid var(--border-light);
             position: sticky;
             top: 80px;
-            z-index: 100;
+            z-index: var(--z-sticky);
+            box-shadow: 0 2px 10px var(--shadow-light);
         }
-
+        
         .filters-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--space-6);
         }
-
+        
         .filters-row {
             display: flex;
-            gap: 1rem;
+            gap: var(--space-4);
             align-items: center;
             flex-wrap: wrap;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
         }
-
+        
         .search-box {
             flex: 1;
             min-width: 300px;
             position: relative;
         }
-
+        
         .search-input {
             width: 100%;
-            padding: 0.75rem 1rem 0.75rem 2.5rem;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            transition: var(--transition);
+            padding: var(--space-3) var(--space-4) var(--space-3) var(--space-10);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            transition: var(--transition-normal);
+            background: var(--white);
         }
-
+        
         .search-input:focus {
             outline: none;
             border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
         }
-
+        
         .search-icon {
             position: absolute;
-            left: 0.75rem;
+            left: var(--space-3);
             top: 50%;
             transform: translateY(-50%);
-            color: var(--secondary-text);
+            color: var(--text-light);
+            font-size: var(--text-lg);
         }
-
+        
         .filter-group {
             display: flex;
-            gap: 1rem;
+            gap: var(--space-3);
             align-items: center;
             flex-wrap: wrap;
         }
-
+        
         .filter-select {
-            padding: 0.75rem 1rem;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
-            background: white;
-            font-size: 0.9rem;
+            padding: var(--space-3) var(--space-4);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-lg);
+            background: var(--white);
+            font-size: var(--text-sm);
             cursor: pointer;
-            transition: var(--transition);
+            transition: var(--transition-fast);
+            min-width: 150px;
         }
-
+        
         .filter-select:focus {
             outline: none;
             border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
         }
-
+        
         .results-info {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 1rem;
-            font-size: 0.9rem;
-            color: var(--secondary-text);
+            margin-top: var(--space-4);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
         }
-
+        
         .clear-filters {
             background: none;
             border: none;
             color: var(--accent-color);
             cursor: pointer;
             text-decoration: underline;
-            font-size: 0.9rem;
+            font-size: var(--text-sm);
+            transition: var(--transition-fast);
         }
-
+        
+        .clear-filters:hover {
+            color: var(--accent-dark);
+        }
+        
         /* Recipe Grid */
         .recipes-section {
-            padding: 3rem 0;
+            padding: var(--space-16) 0;
         }
-
+        
         .recipes-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--space-6);
         }
-
+        
         .recipe-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 2rem;
-            margin-top: 2rem;
+            gap: var(--space-8);
+            margin-top: var(--space-8);
         }
-
+        
         .recipe-card {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 8px 30px var(--card-shadow);
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            box-shadow: 0 4px 20px var(--shadow-light);
             overflow: hidden;
-            transition: var(--transition);
+            transition: var(--transition-normal);
             cursor: pointer;
             position: relative;
         }
-
+        
         .recipe-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 20px 40px var(--shadow-medium);
         }
-
+        
         .recipe-image {
             width: 100%;
             height: 250px;
-            background: linear-gradient(45deg, var(--accent-color), var(--hover-color));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 3rem;
+            background: linear-gradient(45deg, var(--accent-color), var(--secondary-color));
             position: relative;
             overflow: hidden;
         }
-
-        .recipe-card:hover .recipe-image {
-            transform: scale(1.05);
+        
+        .recipe-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
         }
-
+        
+        .recipe-card:hover .recipe-image img {
+            transform: scale(1.1);
+        }
+        
         .recipe-content {
-            padding: 1.5rem;
+            padding: var(--space-6);
         }
-
+        
         .recipe-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
+            font-size: var(--text-xl);
             font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--primary-text);
+            margin-bottom: var(--space-3);
+            color: var(--text-primary);
         }
-
+        
         .recipe-description {
-            color: var(--secondary-text);
-            font-size: 0.95rem;
-            margin-bottom: 1rem;
-            line-height: 1.5;
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+            margin-bottom: var(--space-4);
+            line-height: 1.6;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-
+        
         .recipe-meta {
             display: flex;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
+            gap: var(--space-2);
+            margin-bottom: var(--space-4);
             flex-wrap: wrap;
         }
-
+        
         .meta-item {
-            background: #f8f9fa;
-            color: var(--secondary-text);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            padding: var(--space-1) var(--space-3);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: var(--space-1);
         }
-
+        
         .meta-item.difficulty {
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
         }
-
+        
         .meta-item.difficulty.easy {
-            background: #4CAF50;
+            background: #27ae60;
         }
-
+        
         .meta-item.difficulty.medium {
-            background: #FF9800;
+            background: #f39c12;
         }
-
+        
         .meta-item.difficulty.hard {
-            background: #F44336;
+            background: #e74c3c;
         }
-
+        
         .recipe-footer {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            padding-top: var(--space-4);
+            border-top: 1px solid var(--border-light);
         }
-
+        
         .recipe-author {
-            font-size: 0.85rem;
-            color: var(--secondary-text);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
         }
-
+        
         .recipe-date {
-            font-size: 0.8rem;
-            color: var(--secondary-text);
+            font-size: var(--text-xs);
+            color: var(--text-light);
         }
-
+        
         /* No Results */
         .no-results {
             text-align: center;
-            padding: 4rem 2rem;
-            color: var(--secondary-text);
+            padding: var(--space-16) var(--space-8);
+            color: var(--text-secondary);
         }
-
+        
         .no-results i {
-            font-size: 4rem;
-            color: var(--divider-color);
-            margin-bottom: 1rem;
+            font-size: var(--text-5xl);
+            color: var(--text-light);
+            margin-bottom: var(--space-4);
         }
-
+        
         .no-results h3 {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.5rem;
-            margin-bottom: 0.5rem;
+            font-size: var(--text-2xl);
+            margin-bottom: var(--space-2);
         }
-
+        
         /* Loading Animation */
         .loading {
             display: none;
             text-align: center;
-            padding: 2rem;
+            padding: var(--space-8);
         }
-
+        
         .spinner {
-            border: 4px solid var(--divider-color);
+            border: 4px solid var(--border-light);
             border-top: 4px solid var(--accent-color);
             border-radius: 50%;
             width: 40px;
             height: 40px;
             animation: spin 1s linear infinite;
-            margin: 0 auto 1rem;
+            margin: 0 auto var(--space-4);
         }
-
+        
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
         }
-
+        
         /* Responsive Design */
         @media (max-width: 768px) {
-            .nav-menu {
-                display: none;
-            }
-
             .page-title {
-                font-size: 2rem;
+                font-size: var(--text-3xl);
             }
-
+            
+            .page-subtitle {
+                font-size: var(--text-lg);
+            }
+            
             .filters-row {
                 flex-direction: column;
                 align-items: stretch;
             }
-
+            
             .search-box {
                 min-width: auto;
             }
-
+            
             .filter-group {
                 justify-content: center;
             }
-
+            
             .recipe-grid {
                 grid-template-columns: 1fr;
             }
-
+            
             .results-info {
                 flex-direction: column;
-                gap: 0.5rem;
+                gap: var(--space-2);
             }
         }
-
+        
         @media (max-width: 480px) {
             .filters-container {
-                padding: 0 1rem;
+                padding: 0 var(--space-4);
             }
-
+            
             .recipes-container {
-                padding: 0 1rem;
+                padding: 0 var(--space-4);
             }
-
+            
             .recipe-card {
-                border-radius: 12px;
+                border-radius: var(--radius-xl);
             }
         }
     </style>
@@ -471,7 +458,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
 
     <!-- Page Header -->
     <header class="page-header">
-        <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+        <div class="container">
             <h1 class="page-title">Recipe Collection</h1>
             <p class="page-subtitle">Discover delicious recipes from our global community of food enthusiasts</p>
         </div>
@@ -527,9 +514,11 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                 </div>
 
                 <div class="results-info">
-                    <span><?php echo count($recipes); ?> recipes found</span>
+                    <span><i class="fas fa-list"></i> <?php echo count($recipes); ?> recipes found</span>
                     <?php if (!empty($search) || !empty($cuisine_filter) || !empty($dietary_filter) || !empty($difficulty_filter)): ?>
-                        <button type="button" class="clear-filters" onclick="clearAllFilters()">Clear All Filters</button>
+                        <button type="button" class="clear-filters" onclick="clearAllFilters()">
+                            <i class="fas fa-times"></i> Clear All Filters
+                        </button>
                     <?php endif; ?>
                 </div>
             </form>
@@ -540,8 +529,8 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
     <section class="recipes-section">
         <div class="recipes-container">
             <?php if ($user_logged_in): ?>
-                <div style="text-align: center; margin-bottom: 2rem;">
-                    <a href="recipes/create.php" class="btn btn-primary">
+                <div class="text-center mb-6">
+                    <a href="recipes/create.php" class="btn btn-primary btn-lg">
                         <i class="fas fa-plus"></i> Share Your Recipe
                     </a>
                 </div>
@@ -557,17 +546,19 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                     <?php foreach ($recipes as $recipe): ?>
                         <div class="recipe-card" onclick="viewRecipe(<?php echo $recipe['recipe_id']; ?>)">
                             <div class="recipe-image">
-                                <img src="<?php echo htmlspecialchars($recipe['image_url'] ?? 'images/placeholder-recipe.jpg'); ?>" alt="<?php echo htmlspecialchars($recipe['title']); ?>" style="width:100%;height:100%;object-fit:cover;">
+                                <img src="<?php echo htmlspecialchars($recipe['image_url'] ?? 'images/placeholder-recipe.jpg'); ?>" alt="<?php echo htmlspecialchars($recipe['title']); ?>" loading="lazy">
                             </div>
                             <div class="recipe-content">
                                 <h3 class="recipe-title"><?php echo htmlspecialchars($recipe['title']); ?></h3>
                                 <p class="recipe-description"><?php echo htmlspecialchars($recipe['description']); ?></p>
                                 
                                 <div class="recipe-meta">
-                                    <span class="meta-item">
-                                        <i class="fas fa-globe"></i>
-                                        <?php echo htmlspecialchars($recipe['cuisine_type']); ?>
-                                    </span>
+                                    <?php if ($recipe['cuisine_type']): ?>
+                                        <span class="meta-item">
+                                            <i class="fas fa-globe"></i>
+                                            <?php echo htmlspecialchars($recipe['cuisine_type']); ?>
+                                        </span>
+                                    <?php endif; ?>
                                     
                                     <?php if ($recipe['dietary_type']): ?>
                                         <span class="meta-item">
@@ -617,8 +608,8 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                     <h3>No recipes found</h3>
                     <p>Try adjusting your search criteria or browse all recipes</p>
                     <?php if (!empty($search) || !empty($cuisine_filter) || !empty($dietary_filter) || !empty($difficulty_filter)): ?>
-                        <button class="btn btn-primary" onclick="clearAllFilters()" style="margin-top: 1rem;">
-                            Clear All Filters
+                        <button class="btn btn-primary mt-4" onclick="clearAllFilters()">
+                            <i class="fas fa-times"></i> Clear All Filters
                         </button>
                     <?php endif; ?>
                 </div>
@@ -651,24 +642,6 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
             window.location.href = `recipe-detail.php?id=${recipeId}`;
         }
 
-        // Profile dropdown toggle
-        function toggleProfileDropdown() {
-            const dropdown = document.getElementById('profile-dropdown');
-            if (dropdown) {
-                dropdown.classList.toggle('show');
-            }
-        }
-
-        // Close dropdown when clicking outside
-        window.addEventListener('click', function(e) {
-            if (!e.target.closest('.profile-dropdown')) {
-                const dropdown = document.getElementById('profile-dropdown');
-                if (dropdown) {
-                    dropdown.classList.remove('show');
-                }
-            }
-        });
-
         // Loading animation for form submissions
         document.getElementById('filter-form').addEventListener('submit', function() {
             document.getElementById('loading').style.display = 'block';
@@ -683,8 +656,7 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
         const observer = new IntersectionObserver(function(entries) {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
+                    entry.target.classList.add('fade-in');
                 }
             });
         }, observerOptions);
@@ -693,9 +665,6 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
         document.addEventListener('DOMContentLoaded', function() {
             const recipeCards = document.querySelectorAll('.recipe-card');
             recipeCards.forEach(card => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(30px)';
-                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
                 observer.observe(card);
             });
         });
@@ -720,22 +689,9 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
                 const visibleCards = document.querySelectorAll('.recipe-card[style*="display: block"], .recipe-card:not([style*="display: none"])');
                 const resultInfo = document.querySelector('.results-info span');
                 if (resultInfo) {
-                    resultInfo.textContent = `${visibleCards.length} recipes found`;
+                    resultInfo.innerHTML = `<i class="fas fa-list"></i> ${visibleCards.length} recipes found`;
                 }
             }, 300);
-        });
-
-        // Enhanced recipe card interactions
-        document.querySelectorAll('.recipe-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-8px)';
-                this.style.boxShadow = '0 15px 40px rgba(0, 0, 0, 0.1)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-                this.style.boxShadow = '0 8px 30px var(--card-shadow)';
-            });
         });
 
         // Keyboard navigation for accessibility
@@ -749,6 +705,32 @@ $dietary_types = $pdo->query("SELECT DISTINCT dietary_type FROM Recipes WHERE di
         // Show tooltip on difficulty badges
         document.querySelectorAll('.meta-item.difficulty').forEach(badge => {
             badge.title = `Difficulty Level: ${badge.textContent.trim()}`;
+        });
+
+        // Enhanced filter interactions
+        document.querySelectorAll('.filter-select').forEach(select => {
+            select.addEventListener('focus', function() {
+                this.style.borderColor = 'var(--accent-color)';
+                this.style.boxShadow = '0 0 0 3px rgba(231, 76, 60, 0.1)';
+            });
+            
+            select.addEventListener('blur', function() {
+                this.style.borderColor = 'var(--border-medium)';
+                this.style.boxShadow = 'none';
+            });
+        });
+
+        // Smooth scroll to top when filters change
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Add scroll to top functionality to filter form
+        document.getElementById('filter-form').addEventListener('submit', function() {
+            setTimeout(scrollToTop, 100);
         });
     </script>
 </body>

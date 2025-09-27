@@ -18,110 +18,52 @@ $user_logged_in = isLoggedIn();
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link rel=stylesheet href="assets/css/header.css">
+    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <style>
-        :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
-            --transition: all 0.3s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
-            line-height: 1.6;
-        }
-
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: var(--accent-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--primary-text);
-            border: 2px solid var(--divider-color);
-        }
-
-        .btn-outline:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-        }
-
-        /* Page Content */
+        /* About Page Specific Styles */
         .page-header {
             padding: 150px 0 80px;
-            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            background: linear-gradient(135deg, var(--white) 0%, var(--bg-secondary) 100%);
             text-align: center;
         }
 
         .page-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--space-8);
         }
 
         .page-header h1 {
             font-family: 'Poppins', sans-serif;
-            font-size: 3rem;
+            font-size: var(--text-5xl);
             font-weight: 700;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--primary-text) 0%, var(--accent-color) 100%);
+            margin-bottom: var(--space-4);
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-color) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
 
         .page-header p {
-            font-size: 1.2rem;
-            color: var(--secondary-text);
+            font-size: var(--text-xl);
+            color: var(--text-secondary);
             max-width: 600px;
             margin: 0 auto;
         }
 
         /* About Sections */
         .about-section {
-            padding: 80px 0;
+            padding: var(--space-20) 0;
         }
 
         .about-section:nth-child(even) {
-            background: #f8f9fa;
+            background: var(--bg-secondary);
         }
 
         .about-content {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 4rem;
+            gap: var(--space-16);
             align-items: center;
         }
 
@@ -131,16 +73,16 @@ $user_logged_in = isLoggedIn();
 
         .about-text h2 {
             font-family: 'Poppins', sans-serif;
-            font-size: 2.2rem;
+            font-size: var(--text-4xl);
             font-weight: 600;
-            margin-bottom: 1.5rem;
-            color: var(--primary-text);
+            margin-bottom: var(--space-6);
+            color: var(--text-primary);
         }
 
         .about-text p {
-            font-size: 1.1rem;
-            color: var(--secondary-text);
-            margin-bottom: 1.5rem;
+            font-size: var(--text-lg);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-6);
             line-height: 1.7;
         }
 
@@ -149,162 +91,162 @@ $user_logged_in = isLoggedIn();
             justify-content: center;
             align-items: center;
             min-height: 300px;
-            background: linear-gradient(135deg, var(--accent-color), var(--hover-color));
-            border-radius: 16px;
-            color: white;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            border-radius: var(--radius-2xl);
+            color: var(--white);
             font-size: 4rem;
         }
 
         /* Stats Section */
         .stats-section {
-            padding: 80px 0;
-            background: var(--primary-text);
-            color: white;
+            padding: var(--space-20) 0;
+            background: var(--text-primary);
+            color: var(--white);
         }
 
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 3rem;
+            gap: var(--space-12);
             text-align: center;
-            margin-top: 2rem;
+            margin-top: var(--space-8);
         }
 
         .stat-card {
-            padding: 1rem;
+            padding: var(--space-4);
         }
 
         .stat-number {
             font-family: 'Poppins', sans-serif;
-            font-size: 3rem;
+            font-size: var(--text-5xl);
             font-weight: 700;
             color: var(--accent-color);
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--space-2);
         }
 
         .stat-label {
-            font-size: 1.1rem;
+            font-size: var(--text-lg);
             opacity: 0.9;
         }
 
         /* Team Section */
         .team-section {
-            padding: 80px 0;
+            padding: var(--space-20) 0;
         }
 
         .team-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
+            gap: var(--space-8);
+            margin-top: var(--space-12);
         }
 
         .team-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
+            background: var(--white);
+            border-radius: var(--radius-2xl);
+            padding: var(--space-8);
             text-align: center;
-            box-shadow: 0 8px 30px var(--card-shadow);
-            transition: var(--transition);
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition-normal);
         }
 
         .team-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-dark);
         }
 
         .team-avatar {
             width: 120px;
             height: 120px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--accent-color), var(--hover-color));
-            color: white;
+            border-radius: var(--radius-full);
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-dark));
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 2.5rem;
-            margin: 0 auto 1.5rem;
+            margin: 0 auto var(--space-6);
         }
 
         .team-name {
             font-family: 'Poppins', sans-serif;
-            font-size: 1.3rem;
+            font-size: var(--text-xl);
             font-weight: 600;
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--space-2);
         }
 
         .team-role {
             color: var(--accent-color);
             font-weight: 500;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
         }
 
         .team-bio {
-            color: var(--secondary-text);
-            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
             line-height: 1.6;
         }
 
         /* Values Section */
         .values-section {
-            padding: 80px 0;
-            background: #f8f9fa;
+            padding: var(--space-20) 0;
+            background: var(--bg-secondary);
         }
 
         .values-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            margin-top: 3rem;
+            gap: var(--space-8);
+            margin-top: var(--space-12);
         }
 
         .value-card {
-            background: white;
-            padding: 2rem;
-            border-radius: 12px;
+            background: var(--white);
+            padding: var(--space-8);
+            border-radius: var(--radius-lg);
             text-align: center;
-            box-shadow: 0 4px 20px var(--card-shadow);
+            box-shadow: var(--shadow-medium);
         }
 
         .value-icon {
             font-size: 3rem;
             color: var(--accent-color);
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
         }
 
         .value-title {
             font-family: 'Poppins', sans-serif;
-            font-size: 1.2rem;
+            font-size: var(--text-xl);
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
         }
 
         .value-description {
-            color: var(--secondary-text);
+            color: var(--text-secondary);
             line-height: 1.6;
         }
 
-        /* Footer - Same as index.php */
+        /* Footer */
         .footer {
-            background: var(--primary-text);
-            color: white;
-            padding: 3rem 0 2rem;
+            background: var(--text-primary);
+            color: var(--white);
+            padding: var(--space-12) 0 var(--space-8);
         }
 
         .footer-container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 2rem;
+            padding: 0 var(--space-8);
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
+            gap: var(--space-8);
         }
 
         .footer-section h3 {
             font-family: 'Poppins', sans-serif;
-            font-size: 1.2rem;
+            font-size: var(--text-xl);
             font-weight: 600;
-            margin-bottom: 1rem;
+            margin-bottom: var(--space-4);
         }
 
         .footer-links {
@@ -312,13 +254,13 @@ $user_logged_in = isLoggedIn();
         }
 
         .footer-links li {
-            margin-bottom: 0.5rem;
+            margin-bottom: var(--space-2);
         }
 
         .footer-links a {
             color: #ccc;
             text-decoration: none;
-            transition: var(--transition);
+            transition: var(--transition-fast);
         }
 
         .footer-links a:hover {
@@ -327,49 +269,45 @@ $user_logged_in = isLoggedIn();
 
         .social-links {
             display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: var(--space-4);
+            margin-top: var(--space-4);
         }
 
         .social-link {
             width: 40px;
             height: 40px;
-            border-radius: 50%;
+            border-radius: var(--radius-full);
             background: var(--accent-color);
-            color: white;
+            color: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            transition: var(--transition);
+            transition: var(--transition-fast);
         }
 
         .social-link:hover {
-            background: var(--hover-color);
+            background: var(--accent-dark);
             transform: translateY(-2px);
         }
 
         .footer-bottom {
             border-top: 1px solid #333;
-            margin-top: 2rem;
-            padding-top: 2rem;
+            margin-top: var(--space-8);
+            padding-top: var(--space-8);
             text-align: center;
             color: #ccc;
         }
 
         /* Responsive Design */
         @media (max-width: 768px) {
-            .nav-menu {
-                display: none;
-            }
-
             .page-header h1 {
-                font-size: 2.2rem;
+                font-size: var(--text-4xl);
             }
 
             .about-content {
                 grid-template-columns: 1fr;
-                gap: 2rem;
+                gap: var(--space-8);
                 text-align: center;
             }
 
@@ -387,7 +325,7 @@ $user_logged_in = isLoggedIn();
 
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
-                gap: 1.5rem;
+                gap: var(--space-6);
             }
 
             .team-grid {
@@ -410,7 +348,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Page Header -->
     <section class="page-header">
-        <div class="page-container">
+        <div class="container">
             <h1>About FoodFusion</h1>
             <p>Discover our passion for bringing food lovers together through shared culinary experiences</p>
         </div>
@@ -418,7 +356,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Mission Section -->
     <section class="about-section">
-        <div class="page-container">
+        <div class="container">
             <div class="about-content">
                 <div class="about-text">
                     <h2>Our Mission</h2>
@@ -434,7 +372,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Story Section -->
     <section class="about-section">
-        <div class="page-container">
+        <div class="container">
             <div class="about-content reverse">
                 <div class="about-visual">
                     <i class="fas fa-lightbulb"></i>
@@ -450,7 +388,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Stats Section -->
     <section class="stats-section">
-        <div class="page-container">
+        <div class="container">
             <div class="about-text" style="text-align: center; margin-bottom: 2rem;">
                 <h2 style="color: white;">FoodFusion by the Numbers</h2>
                 <p style="color: #ccc;">Join thousands of food enthusiasts in our growing community</p>
@@ -478,7 +416,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Values Section -->
     <section class="values-section">
-        <div class="page-container">
+        <div class="container">
             <div class="about-text" style="text-align: center; margin-bottom: 2rem;">
                 <h2>Our Core Values</h2>
                 <p>These principles guide everything we do at FoodFusion</p>
@@ -537,7 +475,7 @@ $user_logged_in = isLoggedIn();
 
     <!-- Team Section -->
     <section class="team-section">
-        <div class="page-container">
+        <div class="container">
             <div class="about-text" style="text-align: center; margin-bottom: 2rem;">
                 <h2>Meet Our Team</h2>
                 <p>The passionate individuals behind FoodFusion's culinary community</p>
@@ -584,19 +522,19 @@ $user_logged_in = isLoggedIn();
 
     <!-- Call to Action Section -->
     <section class="about-section">
-        <div class="page-container">
-            <div style="text-align: center;">
+        <div class="container">
+            <div class="text-center">
                 <h2>Ready to Join Our Culinary Journey?</h2>
-                <p style="font-size: 1.1rem; color: var(--secondary-text); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+                <p style="font-size: var(--text-lg); color: var(--text-secondary); margin-bottom: var(--space-8); max-width: 600px; margin-left: auto; margin-right: auto;">
                     Whether you're here to discover new recipes, share family traditions, or connect with fellow food enthusiasts, we'd love to have you as part of our community.
                 </p>
                 <?php if (!$user_logged_in): ?>
-                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <div class="flex gap-4 justify-center flex-wrap">
                         <a href="auth/register.php" class="btn btn-primary">Join FoodFusion</a>
                         <a href="contact.php" class="btn btn-outline">Get in Touch</a>
                     </div>
                 <?php else: ?>
-                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <div class="flex gap-4 justify-center flex-wrap">
                         <a href="recipes/create.php" class="btn btn-primary">Share Your Recipe</a>
                         <a href="community.php" class="btn btn-outline">Join the Discussion</a>
                     </div>
@@ -642,7 +580,7 @@ $user_logged_in = isLoggedIn();
             <div class="footer-section">
                 <h3>Newsletter</h3>
                 <p>Subscribe to get the latest recipes and cooking tips delivered to your inbox.</p>
-                <div style="margin-top: 1rem;">
+                <div class="mt-4">
                     <?php if (!$user_logged_in): ?>
                         <a href="auth/register.php" class="btn btn-primary">Subscribe Now</a>
                     <?php else: ?>
