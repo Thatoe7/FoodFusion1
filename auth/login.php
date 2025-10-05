@@ -1,3 +1,4 @@
+
 <?php
 require_once '../includes/db_connect.php';
 require_once '../includes/session.php';
@@ -30,25 +31,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $user = null;
                 if (strpos($loginIdentifier, '@') !== false) {
                     // Looks like an email
-                    $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                    $stmt = $pdo->prepare("SELECT u.*, r.role_name FROM Users u LEFT JOIN roles r ON u.role_id = r.role_id WHERE u.email = :identifier");
                     $stmt->execute([':identifier' => $loginIdentifier]);
                     $user = $stmt->fetch();
                 } else {
                     // Username preferred, fallback to email if username column missing
                     try {
-                        $stmt = $pdo->prepare("SELECT * FROM Users WHERE username = :identifier");
+                        $stmt = $pdo->prepare("SELECT u.*, r.role_name FROM Users u LEFT JOIN roles r ON u.role_id = r.role_id WHERE u.username = :identifier");
                         $stmt->execute([':identifier' => $loginIdentifier]);
                         $user = $stmt->fetch();
                         if (!$user) {
                             // Attempt email with same identifier as a last resort
-                            $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                            $stmt = $pdo->prepare("SELECT u.*, r.role_name FROM Users u LEFT JOIN roles r ON u.role_id = r.role_id WHERE u.email = :identifier");
                             $stmt->execute([':identifier' => $loginIdentifier]);
                             $user = $stmt->fetch();
                         }
                     } catch (PDOException $colErr) {
                         if ($colErr->getCode() === '42S22' || stripos($colErr->getMessage(), 'Unknown column') !== false) {
                             error_log('Username column missing, falling back to email-only login');
-                            $stmt = $pdo->prepare("SELECT * FROM Users WHERE email = :identifier");
+                            $stmt = $pdo->prepare("SELECT u.*, r.role_name FROM Users u LEFT JOIN roles r ON u.role_id = r.role_id WHERE u.email = :identifier");
                             $stmt->execute([':identifier' => $loginIdentifier]);
                             $user = $stmt->fetch();
                         } else {
@@ -60,7 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($user) {
                     // Check if account is locked
                     if (isset($user['account_locked_until']) && $user['account_locked_until'] && strtotime($user['account_locked_until']) > time()) {
-                        $error = 'Your account is temporarily locked. Please try again later.';
+                        $lockoutTime = strtotime($user['account_locked_until']);
+                        $remainingSeconds = $lockoutTime - time();
+                        $error = 'Your account is temporarily locked. Please try again in <span id="countdown">' . $remainingSeconds . '</span> seconds.';
                     } elseif (isset($user['is_active']) && !$user['is_active']) {
                         $error = 'Your account is not active. Please contact support.';
                     } elseif (PasswordUtils::verifyPassword($password, $user['password_hash'])) {
@@ -96,8 +99,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         // Update failed login attempts
                         $newAttemptCount = $user['failed_login_attempts'] + 1;
                         $lockUntil = null;
-                        if ($newAttemptCount >= 5) { // Lock after 5 failed attempts
-                            $lockUntil = date('Y-m-d H:i:s', strtotime('+15 minutes'));
+                        if ($newAttemptCount >= 3) { // Lock after 3 failed attempts
+                            $lockUntil = date('Y-m-d H:i:s', strtotime('+3 minutes'));
                         }
                         
                         $stmt = $pdo->prepare("UPDATE Users SET failed_login_attempts = ?, account_locked_until = ? WHERE user_id = ?");
@@ -139,16 +142,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <style>
         :root {
-            --primary-bg: #FAFBFC;
-            --primary-text: #2C3E50;
-            --secondary-text: #7F8C8D;
-            --accent-color: #6C5CE7;
-            --hover-color: #A29BFE;
-            --divider-color: #E0E0E0;
+            --primary: #1C1C1C;
+            --secondary: #2d2d2d;
+            --light: #f5f6fa;
+            --dark: #1a1d29;
+            --gray: #6b7280;
+            --accent: #6C5CE7;
+            --accent-light: #8a7eec;
+            --card-radius: 15px;
+            --transition: all 0.3s ease;
             --error-color: #E53E3E;
             --success-color: #38A169;
-            --card-shadow: rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
         }
 
         * {
@@ -159,30 +163,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            color: var(--primary-text);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--light);
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 2rem;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
 
         .auth-container {
-            background: var(--primary-bg);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px var(--card-shadow);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
             width: 100%;
             max-width: 900px;
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 600px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .auth-visual {
-            background: linear-gradient(135deg, var(--accent-color) 0%, var(--hover-color) 100%);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             position: relative;
             display: flex;
             align-items: center;
@@ -241,7 +250,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-family: 'Poppins', sans-serif;
             font-size: 1.8rem;
             font-weight: 700;
-            color: var(--accent-color);
+            background: linear-gradient(135deg, var(--light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .form-title {
@@ -249,21 +261,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 2rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
-            color: var(--primary-text);
+            color: var(--light);
         }
 
         .form-subtitle {
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             margin-bottom: 2rem;
         }
 
         .error-message {
-            background: #fed7d7;
+            background: rgba(229, 62, 62, 0.1);
             color: var(--error-color);
             padding: 1rem;
             border-radius: 8px;
             margin-bottom: 1.5rem;
-            border: 1px solid #feb2b2;
+            border: 1px solid rgba(229, 62, 62, 0.3);
+            backdrop-filter: blur(5px);
         }
 
         .form-group {
@@ -273,29 +286,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-label {
             display: block;
             margin-bottom: 0.5rem;
-            color: var(--primary-text);
+            color: var(--light);
             font-weight: 500;
         }
 
         .form-input {
             width: 100%;
             padding: 1rem;
-            border: 2px solid var(--divider-color);
+            border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 10px;
             font-size: 1rem;
             transition: var(--transition);
             font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
         }
 
         .form-input:focus {
             outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(255, 112, 67, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+            background: rgba(255, 255, 255, 0.15);
         }
 
         .form-input.error {
             border-color: var(--error-color);
-            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.1);
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2);
+        }
+
+        /* Fix for autofill background color */
+        .form-input:-webkit-autofill,
+        .form-input:-webkit-autofill:hover,
+        .form-input:-webkit-autofill:focus,
+        .form-input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 30px rgba(40, 40, 40, 0.8) inset !important;
+            -webkit-text-fill-color: var(--light) !important;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(40, 40, 40, 0.8) !important;
+        }
+
+        /* For modern browsers that support the autofill property */
+        .form-input:autofill {
+            background: rgba(40, 40, 40, 0.8) !important;
+            color: var(--light) !important;
         }
 
         .password-group {
@@ -309,9 +342,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             cursor: pointer;
             font-size: 1.1rem;
+            z-index: 2;
         }
 
         .form-options {
@@ -330,16 +364,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .checkbox {
             width: 18px;
             height: 18px;
-            accent-color: var(--accent-color);
+            accent-color: var(--accent);
         }
 
         .checkbox-label {
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             font-size: 0.9rem;
         }
 
         .forgot-link {
-            color: var(--accent-color);
+            color: var(--accent);
             text-decoration: none;
             font-size: 0.9rem;
             font-weight: 500;
@@ -364,16 +398,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .btn-primary {
-            background: var(--accent-color);
+            background: var(--accent);
             color: white;
             width: 100%;
             margin-bottom: 1.5rem;
         }
 
         .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 112, 67, 0.3);
+            background: var(--accent-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
         }
 
         .btn-primary:disabled {
@@ -386,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-align: center;
             margin: 1.5rem 0;
             position: relative;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.5);
         }
 
         .divider::before {
@@ -396,21 +430,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             right: 0;
             height: 1px;
-            background: var(--divider-color);
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .divider span {
-            background: var(--primary-bg);
+            background: rgba(255, 255, 255, 0.05);
             padding: 0 1rem;
+            backdrop-filter: blur(5px);
         }
 
         .signup-link {
             text-align: center;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .signup-link a {
-            color: var(--accent-color);
+            color: var(--accent);
             text-decoration: none;
             font-weight: 600;
         }
@@ -499,7 +534,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php if ($error): ?>
                 <div class="error-message">
                     <i class="fas fa-exclamation-triangle"></i>
-                    <?php echo htmlspecialchars($error); ?>
+                    <?php echo $error; ?>
                 </div>
             <?php endif; ?>
 
@@ -683,6 +718,58 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             });
         });
+
+        // Countdown timer for locked accounts
+        document.addEventListener('DOMContentLoaded', function() {
+            const countdownElement = document.getElementById('countdown');
+            if (countdownElement) {
+                let remainingSeconds = parseInt(countdownElement.textContent);
+                const submitBtn = document.getElementById('submitBtn');
+                const errorContainer = countdownElement.parentElement;
+                
+                // Disable form while locked
+                submitBtn.disabled = true;
+
+                function formatTime(seconds) {
+                    const minutes = Math.floor(seconds / 60);
+                    const remainingSecs = seconds % 60;
+                    return `${minutes}m ${remainingSecs}s`;
+                }
+
+                // Format time immediately on load
+                countdownElement.textContent = formatTime(remainingSeconds);
+                
+                const interval = setInterval(() => {
+                    remainingSeconds--;
+                    
+                    if (remainingSeconds <= 0) {
+                        clearInterval(interval);
+                        errorContainer.innerHTML = '<i class="fas fa-check-circle"></i> Account unlocked. Please refresh and try again.';
+                        errorContainer.style.background = 'rgba(56, 161, 105, 0.1)';
+                        errorContainer.style.color = '#38A169';
+                        errorContainer.style.borderColor = 'rgba(56, 161, 105, 0.3)';
+                        submitBtn.disabled = false;
+                    } else {
+                        countdownElement.textContent = formatTime(remainingSeconds);
+                    }
+                }, 1000);
+            }
+        });
+
+        // Fix for autofill styling
+        document.addEventListener('DOMContentLoaded', function() {
+            // Force re-trigger of autofill styles
+            setTimeout(() => {
+                const inputs = document.querySelectorAll('.form-input');
+                inputs.forEach(input => {
+                    // Trigger a fake focus/blur to apply styles
+                    input.dispatchEvent(new Event('focus'));
+                    input.dispatchEvent(new Event('blur'));
+                });
+            }, 100);
+        });
     </script>
+    <script src="../assets/js/smart-back.js"></script>
+    
 </body>
 </html>

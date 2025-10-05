@@ -23,7 +23,7 @@ try {
         SELECT r.*, rt.type_name 
         FROM resources r 
         LEFT JOIN resource_types rt ON r.type_id = rt.type_id 
-        WHERE r.resource_id = ? AND r.category_id = 1
+        WHERE r.resource_id = ?
     ");
     $stmt->execute([$resource_id]);
     $resource = $stmt->fetch();

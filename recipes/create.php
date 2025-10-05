@@ -11,6 +11,8 @@ if (!isLoggedIn()) {
 // Get current user data
 $user = getCurrentUser();
 $pdo = getDB();
+$user_logged_in = isLoggedIn();
+
 
 // Fetch lookup data for dropdowns
 $cuisines = $pdo->query("SELECT * FROM Cuisine_Types ORDER BY cuisine_name")->fetchAll();
@@ -152,122 +154,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/header.css">
+    
     <style>
         :root {
-            --primary-bg: #FFFFFF;
-            --primary-text: #212121;
-            --secondary-text: #6E6E6E;
-            --accent-color: #FF7043;
-            --hover-color: #FFA270;
-            --divider-color: #E0E0E0;
-            --card-shadow: rgba(0, 0, 0, 0.05);
+            --primary: #1C1C1C;
+            --secondary: #2d2d2d;
+            --light: #f5f6fa;
+            --dark: #1a1d29;
+            --gray: #6b7280;
+            --accent: #6C5CE7;
+            --accent-light: #8a7eec;
+            --card-radius: 15px;
             --transition: all 0.3s ease;
-            --success-color: #55da5cff;
-            --error-color: #f44336;
-            --warning-color: #ff9800;
+            --success: #00b894;
+            --error: #ff7675;
+            --warning: #fdcb6e;
         }
 
         * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--primary-bg);
-            color: var(--primary-text);
+            font-family: 'Poppins', sans-serif;
+            color: var(--light);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             line-height: 1.6;
             padding-top: 80px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #fff 100%);
             min-height: 100vh;
         }
 
-        /* Navigation (same as recipes.php) */
-        .navbar {
-            position: fixed;
-            top: 0;
+        .main-content {
             width: 100%;
-            background: var(--primary-bg);
-            box-shadow: 0 2px 20px var(--card-shadow);
-            z-index: 1000;
-            padding: 1rem 0;
-        }
-
-        .nav-container {
+            padding: 20px;
             max-width: 1200px;
             margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 2rem;
-        }
-
-        .logo {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8rem;
-            font-weight: 700;
-            color: var(--accent-color);
-            text-decoration: none;
-        }
-
-        .nav-menu {
-            display: flex;
-            list-style: none;
-            gap: 2rem;
-        }
-
-        .nav-link {
-            text-decoration: none;
-            color: var(--primary-text);
-            font-weight: 500;
-            transition: var(--transition);
-            position: relative;
-        }
-
-        .nav-link:hover, .nav-link.active {
-            color: var(--accent-color);
-        }
-
-        .profile-dropdown {
-            position: relative;
-            display: inline-block;
-        }
-
-        .profile-button {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background: none;
-            border: 2px solid var(--divider-color);
-            border-radius: 8px;
-            cursor: pointer;
-            transition: var(--transition);
-            text-decoration: none;
-            color: var(--primary-text);
-        }
-
-        .profile-avatar {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--accent-color);
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 600;
-            font-size: 0.9rem;
         }
 
         /* Page Header */
         .page-header {
-            background: linear-gradient(135deg, var(--accent-color) 0%, var(--hover-color) 100%);
             padding: 3rem 0 2rem;
             text-align: center;
-            color: white;
-            margin-bottom: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .page-title {
@@ -275,11 +212,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 3rem;
             font-weight: 700;
             margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .page-subtitle {
             font-size: 1.2rem;
-            opacity: 0.9;
+            color: var(--light);
+            opacity: 0.8;
             max-width: 600px;
             margin: 0 auto;
         }
@@ -291,30 +233,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             justify-content: center;
             margin-top: 1rem;
             font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .breadcrumb a {
-            color: white;
+            color: var(--accent);
             text-decoration: none;
-            opacity: 0.8;
+            transition: var(--transition);
         }
 
         .breadcrumb a:hover {
-            opacity: 1;
+            color: var(--accent-light);
         }
 
         /* Form Container */
         .form-container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             padding: 0 2rem 4rem;
         }
 
         .recipe-form {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
             padding: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
             position: relative;
             overflow: hidden;
         }
@@ -326,7 +271,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             right: 0;
             height: 4px;
-            background: linear-gradient(90deg, var(--accent-color), var(--hover-color));
+            background: linear-gradient(90deg, var(--accent), var(--accent-light));
         }
 
         /* Form Sections */
@@ -337,18 +282,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .section-title {
             font-family: 'Poppins', sans-serif;
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             font-weight: 600;
             margin-bottom: 1.5rem;
-            color: var(--primary-text);
+            color: var(--light);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
         }
 
         .section-title i {
-            color: var(--accent-color);
-            font-size: 1.2rem;
+            color: var(--accent);
+            font-size: 1.3rem;
+            width: 30px;
+            text-align: center;
         }
 
         /* Form Controls */
@@ -359,7 +306,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
+            gap: 1.5rem;
         }
 
         .form-row.three-col {
@@ -368,65 +315,126 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .form-label {
             display: block;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
             font-weight: 500;
-            color: var(--primary-text);
-            font-size: 0.95rem;
+            color: var(--light);
+            font-size: 1rem;
         }
 
         .form-label.required::after {
             content: ' *';
-            color: var(--error-color);
+            color: var(--error);
         }
 
-        .form-input {
+        .form-input, .form-select, .form-textarea {
             width: 100%;
-            padding: 0.875rem 1rem;
-            border: 2px solid var(--divider-color);
+            padding: 1rem 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 8px;
             font-size: 1rem;
             transition: var(--transition);
-            background: white;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            font-family: inherit;
         }
 
-        .form-input:focus {
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
             outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(255, 112, 67, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+        }
+
+        .form-input::placeholder, .form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
         }
 
         .form-textarea {
             min-height: 120px;
             resize: vertical;
-            font-family: inherit;
         }
 
         .form-select {
             appearance: none;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
-            background-position: right 0.5rem center;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 1rem center;
             background-repeat: no-repeat;
             background-size: 1.5em 1.5em;
-            padding-right: 2.5rem;
+            padding-right: 3rem;
+        }
+
+        .form-select option {
+            background: var(--secondary);
+            color: var(--light);
+        }
+
+        /* Image Upload */
+        .image-upload-box {
+            width: 100%;
+            height: 250px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            overflow: hidden;
+            position: relative;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .image-upload-box:hover {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .upload-placeholder i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            opacity: 0.7;
+        }
+
+        .upload-placeholder p {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        #image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
         }
 
         /* Dynamic Lists */
         .dynamic-list {
-            border: 2px dashed var(--divider-color);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
             border-radius: 12px;
             padding: 1.5rem;
-            background: #f8f9fa;
+            background: rgba(255, 255, 255, 0.05);
         }
 
         .list-item {
             display: flex;
-            gap: 0.75rem;
+            gap: 1rem;
             align-items: flex-start;
-            margin-bottom: 1rem;
-            padding: 1rem;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.25rem;
+            padding: 1.25rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition);
+        }
+
+        .list-item:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
         }
 
         .list-item:last-child {
@@ -434,16 +442,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .item-number {
-            background: var(--accent-color);
+            background: var(--accent);
             color: white;
-            width: 28px;
-            height: 28px;
+            width: 32px;
+            height: 32px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             flex-shrink: 0;
             margin-top: 0.5rem;
         }
@@ -454,114 +462,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .ingredient-inputs {
             display: grid;
-            grid-template-columns: 1.5fr 0.6fr 0.9fr;
-            gap: 0.5rem;
+            grid-template-columns: 1.5fr 0.8fr 1fr;
+            gap: 0.75rem;
         }
 
         .remove-btn {
-            background: var(--error-color);
+            background: var(--error);
             color: white;
             border: none;
             border-radius: 6px;
-            padding: 0.5rem;
+            padding: 0.75rem;
             cursor: pointer;
             transition: var(--transition);
-            width: 36px;
-            height: 36px;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-top: 0.5rem;
+            flex-shrink: 0;
         }
 
         .remove-btn:hover {
-            background: #d32f2f;
+            background: #e74c3c;
             transform: scale(1.05);
         }
 
         .add-btn {
-            background: var(--accent-color);
+            background: var(--accent);
             color: white;
             border: none;
             border-radius: 8px;
-            padding: 0.75rem 1.5rem;
+            padding: 1rem 1.5rem;
             font-weight: 500;
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
             margin-top: 1rem;
+            font-size: 1rem;
         }
 
         .add-btn:hover {
-            background: var(--hover-color);
+            background: var(--accent-light);
             transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
         }
-        .image-upload-box {
-            width: 100%;
-            height: 250px;
-            border: 2px dashed var(--divider-color);
-            border-radius: 16px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            cursor: pointer;
-            transition: var(--transition);
-            overflow: hidden;
-            position: relative;
-            color: var(--secondary-text);
-        }
-        .image-upload-box:hover {
-            border-color: var(--accent-color);
-            background-color: #f8f9fa;
-        }
-        .upload-placeholder i {
-            font-size: 2.5rem;
-            margin-bottom: 0.5rem;
-            color: var(--accent-color);
-        }
-        .upload-placeholder p {
-            font-size: 1rem;
-            font-weight: 500;
-        }
-        #image-preview {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
+
         /* Messages */
         .message {
-            padding: 1rem;
-            border-radius: 8px;
+            padding: 1.25rem;
+            border-radius: 10px;
             margin-bottom: 2rem;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
+            border: 1px solid;
+            backdrop-filter: blur(10px);
         }
 
         .success-message {
-            background: rgba(85, 218, 92, 0.1);
-            color: var(--success-color);
-            border: 1px solid rgba(85, 218, 92, 0.3);
+            background: rgba(0, 184, 148, 0.1);
+            color: var(--success);
+            border-color: rgba(0, 184, 148, 0.3);
         }
 
         .error-message {
-            background: rgba(244, 67, 54, 0.1);
-            color: var(--error-color);
-            border: 1px solid rgba(244, 67, 54, 0.3);
+            background: rgba(255, 118, 117, 0.1);
+            color: var(--error);
+            border-color: rgba(255, 118, 117, 0.3);
         }
 
         /* Submit Section */
         .submit-section {
             text-align: center;
             padding-top: 2rem;
-            border-top: 1px solid var(--divider-color);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .btn {
@@ -574,31 +551,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.75rem;
             font-size: 1rem;
         }
 
         .btn-primary {
-            background: var(--accent-color);
+            background: var(--accent);
             color: white;
         }
 
         .btn-primary:hover {
-            background: var(--hover-color);
+            background: var(--accent-light);
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(255, 112, 67, 0.3);
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.3);
         }
 
         .btn-secondary {
             background: transparent;
-            color: var(--secondary-text);
-            border: 2px solid var(--divider-color);
+            color: var(--light);
+            border: 2px solid rgba(255, 255, 255, 0.3);
             margin-right: 1rem;
         }
 
         .btn-secondary:hover {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(108, 92, 231, 0.1);
         }
 
         /* Loading State */
@@ -609,8 +587,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .spinner {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             border: 2px solid transparent;
             border-top: 2px solid currentColor;
             border-radius: 50%;
@@ -622,340 +600,348 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             100% { transform: rotate(360deg); }
         }
 
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+
         /* Responsive Design */
         @media (max-width: 768px) {
-            .nav-menu {
-                display: none;
-            }
-
             .page-title {
-                font-size: 2rem;
+                font-size: 2.5rem;
             }
-
+            
             .form-container {
                 padding: 0 1rem 4rem;
             }
-
+            
             .recipe-form {
                 padding: 2rem;
             }
-
+            
             .form-row,
             .form-row.three-col {
                 grid-template-columns: 1fr;
             }
-
+            
             .ingredient-inputs {
                 grid-template-columns: 1fr;
             }
-
+            
             .list-item {
                 flex-direction: column;
             }
-
+            
             .item-number {
                 align-self: flex-start;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.3rem;
+            }
+            
+            .recipe-form {
+                padding: 1.5rem;
+            }
+            
+            .btn {
+                padding: 0.875rem 1.5rem;
+                font-size: 0.9rem;
             }
         }
     </style>
 </head>
 <body>
     <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <a href="../index.php" class="logo">FoodFusion</a>
-            <ul class="nav-menu">
-                <li><a href="../index.php" class="nav-link">Home</a></li>
-                <li><a href="../about.php" class="nav-link">About Us</a></li>
-                <li><a href="../recipes.php" class="nav-link active">Recipes</a></li>
-                <li><a href="../community.php" class="nav-link">Community</a></li>
-                <li><a href="../contact.php" class="nav-link">Contact</a></li>
-                <li><a href="../resources.php" class="nav-link">Resources</a></li>
-            </ul>
-            
-            <!-- Logged in user - Profile dropdown -->
-            <div class="profile-dropdown">
-                <button class="profile-button" onclick="toggleProfileDropdown()">
-                    <div class="profile-avatar">
-                        <?php echo strtoupper(substr($user['first_name'], 0, 1)); ?>
-                    </div>
-                    <span><?php echo htmlspecialchars($user['first_name']); ?></span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-                <div class="dropdown-content" id="profile-dropdown">
-                    <a href="../profile.php" class="dropdown-item">
-                        <i class="fas fa-user"></i>My Profile
-                    </a>
-                    <a href="../my-recipes.php" class="dropdown-item">
-                        <i class="fas fa-utensils"></i>My Recipes
-                    </a>
-                    <a href="../favorites.php" class="dropdown-item">
-                        <i class="fas fa-heart"></i>Favorites
-                    </a>
-                    <a href="../settings.php" class="dropdown-item">
-                        <i class="fas fa-cog"></i>Settings
-                    </a>
-                    <div class="dropdown-divider"></div>
-                    <form method="POST" action="auth/logout.php" style="margin: 0;">
-                        <button type="submit" class="dropdown-item">
-                            <i class="fas fa-sign-out-alt"></i>Logout
-                        </button>
-                    </form>
+    <?php require_once '../includes/header.php'; ?>
+
+    <div class="main-content">
+        <!-- Page Header -->
+        <header class="page-header animate-fade">
+            <div>
+                <h1 class="page-title">Create New Recipe</h1>
+                <p class="page-subtitle">Share your culinary creativity with the FoodFusion community</p>
+                <div class="breadcrumb">
+                    <a href="../recipes.php"><i class="fas fa-utensils"></i> Recipes</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Create Recipe</span>
                 </div>
             </div>
-        </div>
-    </nav>
+        </header>
 
-    <!-- Page Header -->
-    <header class="page-header">
-        <div style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
-            <h1 class="page-title">Create New Recipe</h1>
-            <p class="page-subtitle">Share your culinary creativity with the FoodFusion community</p>
-            <div class="breadcrumb">
-                <a href="../recipes.php"><i class="fas fa-utensils"></i> Recipes</a>
-                <i class="fas fa-chevron-right"></i>
-                <span>Create Recipe</span>
-            </div>
-        </div>
-    </header>
-
-    <!-- Form Container -->
-    <div class="form-container">
-        <?php if ($success_message): ?>
-            <div class="message success-message">
-                <i class="fas fa-check-circle"></i>
-                <?php echo $success_message; ?>
-            </div>
-        <?php endif; ?>
-
-        <?php if ($error_message): ?>
-            <div class="message error-message">
-                <i class="fas fa-exclamation-circle"></i>
-                <?php echo $error_message; ?>
-            </div>
-        <?php endif; ?>
-
-        <form class="recipe-form" method="POST" id="recipe-form" enctype="multipart/form-data">
-            <!-- Basic Information -->
-            <div class="form-section">
-                <h2 class="section-title">
-                    <i class="fas fa-info-circle"></i>
-                    Basic Information
-                </h2>
-                
-                <div class="form-group">
-                    <label class="form-label required">Recipe Title</label>
-                    <input type="text" name="title" class="form-input" 
-                           placeholder="e.g. Grandma's Famous Chocolate Chip Cookies" 
-                           value="<?php echo htmlspecialchars($_POST['title'] ?? ''); ?>" required>
+        <!-- Form Container -->
+        <div class="form-container">
+            <?php if ($success_message): ?>
+                <div class="message success-message animate-fade">
+                    <i class="fas fa-check-circle"></i>
+                    <?php echo $success_message; ?>
                 </div>
+            <?php endif; ?>
 
-                <div class="form-group">
-                    <label class="form-label required">Description</label>
-                    <textarea name="description" class="form-input form-textarea" 
-                              placeholder="Tell us about your recipe. What makes it special? What's the story behind it?"
-                              required><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
+            <?php if ($error_message): ?>
+                <div class="message error-message animate-fade">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <?php echo $error_message; ?>
                 </div>
+            <?php endif; ?>
 
-                <div class="form-group" style="margin-bottom: 2rem;">
-                    <label for="image" class="form-label">Recipe Image</label>
-                    <input type="file" name="image" id="image" style="display:none;" accept="image/*">
-                    <div class="image-upload-box" id="image-upload-box">
-                        <div class="upload-placeholder">
-                            <i class="fas fa-cloud-upload-alt"></i>
-                            <p>Click to upload your recipe's image</p>
-                        </div>
-                        <img id="image-preview" src="" alt="Image Preview" style="display:none;">
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label required">Cuisine Type</label>
-                        <select name="cuisine_id" class="form-input form-select" required>
-                            <option value="">Select Cuisine</option>
-                            <?php foreach ($cuisines as $cuisine): ?>
-                                <option value="<?php echo (int)$cuisine['cuisine_id']; ?>" <?php echo ((int)($cuisine_id ?? 0) === (int)$cuisine['cuisine_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Dietary Type</label>
-                        <select name="dietary_id" class="form-input form-select">
-                            <option value="">No Restrictions</option>
-                            <?php foreach ($dietary_types as $dietary): ?>
-                                <option value="<?php echo (int)$dietary['dietary_id']; ?>" <?php echo ((int)($dietary_id ?? 0) === (int)$dietary['dietary_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($dietary['dietary_name']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label class="form-label required">Recipe Category</label>
-                        <select name="category_id" class="form-input form-select" required>
-                            <option value="">Select Category</option>
-                            <?php foreach ($categories as $category): ?>
-                                <option value="<?php echo (int)$category['category_id']; ?>" <?php echo ((int)($category_id ?? 0) === (int)$category['category_id']) ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($category['category_name']); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-row three-col">
-                    <div class="form-group">
-                        <label class="form-label required">Difficulty</label>
-                        <select name="difficulty" class="form-input form-select" required>
-                            <option value="">Select Difficulty</option>
-                            <option value="Easy" <?php echo ($_POST['difficulty'] ?? '') === 'Easy' ? 'selected' : ''; ?>>Easy</option>
-                            <option value="Medium" <?php echo ($_POST['difficulty'] ?? '') === 'Medium' ? 'selected' : ''; ?>>Medium</option>
-                            <option value="Hard" <?php echo ($_POST['difficulty'] ?? '') === 'Hard' ? 'selected' : ''; ?>>Hard</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label required">Servings</label>
-                        <input type="number" name="servings" class="form-input" min="1" max="50" 
-                               placeholder="4" value="<?php echo htmlspecialchars($_POST['servings'] ?? ''); ?>" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Prep Time (min)</label>
-                        <input type="number" name="prep_time" class="form-input" min="0" max="999" 
-                               placeholder="30" value="<?php echo htmlspecialchars($_POST['prep_time'] ?? ''); ?>">
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Cook Time (min)</label>
-                    <input type="number" name="cook_time" class="form-input" min="0" max="999" 
-                           placeholder="45" value="<?php echo htmlspecialchars($_POST['cook_time'] ?? ''); ?>" style="max-width: 200px;">
-                </div>
-            </div>
-
-            <!-- Ingredients -->
-            <div class="form-section">
-                <h2 class="section-title">
-                    <i class="fas fa-list"></i>
-                    Ingredients
-                </h2>
-                
-                <div class="dynamic-list" id="ingredients-list">
-                    <?php 
-                    $ingredients = $_POST['ingredients'] ?? ['', ''];
-                    $quantities = $_POST['quantities'] ?? ['', ''];
-                    $units = $_POST['units'] ?? ['', ''];
+            <form class="recipe-form animate-fade delay-1" method="POST" id="recipe-form" enctype="multipart/form-data">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        Basic Information
+                    </h2>
                     
-                    for ($i = 0; $i < max(2, count($ingredients)); $i++): 
-                    ?>
-                        <div class="list-item ingredient-item">
-                            <div class="item-number"><?php echo $i + 1; ?></div>
-                            <div class="item-content">
-                                <div class="ingredient-inputs">
-                                    <input type="text" name="ingredients[]" class="form-input" 
-                                           placeholder="e.g. All-purpose flour" 
-                                           value="<?php echo htmlspecialchars($ingredients[$i] ?? ''); ?>">
-                                    <input type="number" step="0.01" name="quantities[]" class="form-input" 
-                                           placeholder="e.g. 2" 
-                                           value="<?php echo htmlspecialchars($quantities[$i] ?? ''); ?>">
-                                    <input type="text" name="units[]" class="form-input" 
-                                           placeholder="e.g. cups, g, ml" 
-                                           value="<?php echo htmlspecialchars(($units[$i] ?? '') ?: ''); ?>">
+                    <div class="form-group">
+                        <label class="form-label required">Recipe Title</label>
+                        <input type="text" name="title" class="form-input" 
+                               placeholder="e.g. Grandma's Famous Chocolate Chip Cookies" 
+                               value="<?php echo htmlspecialchars($_POST['title'] ?? ''); ?>" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Description</label>
+                        <textarea name="description" class="form-input form-textarea" 
+                                  placeholder="Tell us about your recipe. What makes it special? What's the story behind it?"
+                                  required><?php echo htmlspecialchars($_POST['description'] ?? ''); ?></textarea>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label for="image" class="form-label">Recipe Image</label>
+                        <input type="file" name="image" id="image" style="display:none;" accept="image/*">
+                        <div class="image-upload-box" id="image-upload-box">
+                            <div class="upload-placeholder">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Click to upload your recipe's image</p>
+                            </div>
+                            <img id="image-preview" src="" alt="Image Preview" style="display:none;">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Cuisine Type</label>
+                            <select name="cuisine_id" class="form-input form-select" required>
+                                <option value="">Select Cuisine</option>
+                                <?php foreach ($cuisines as $cuisine): ?>
+                                    <option value="<?php echo (int)$cuisine['cuisine_id']; ?>" <?php echo ((int)($cuisine_id ?? 0) === (int)$cuisine['cuisine_id']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($cuisine['cuisine_name']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Dietary Type</label>
+                            <select name="dietary_id" class="form-input form-select">
+                                <option value="">No Restrictions</option>
+                                <?php foreach ($dietary_types as $dietary): ?>
+                                    <option value="<?php echo (int)$dietary['dietary_id']; ?>" <?php echo ((int)($dietary_id ?? 0) === (int)$dietary['dietary_id']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($dietary['dietary_name']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label required">Recipe Category</label>
+                            <select name="category_id" class="form-input form-select" required>
+                                <option value="">Select Category</option>
+                                <?php foreach ($categories as $category): ?>
+                                    <option value="<?php echo (int)$category['category_id']; ?>" <?php echo ((int)($category_id ?? 0) === (int)$category['category_id']) ? 'selected' : ''; ?>>
+                                        <?php echo htmlspecialchars($category['category_name']); ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row three-col">
+                        <div class="form-group">
+                            <label class="form-label required">Difficulty</label>
+                            <select name="difficulty" class="form-input form-select" required>
+                                <option value="">Select Difficulty</option>
+                                <option value="Easy" <?php echo ($_POST['difficulty'] ?? '') === 'Easy' ? 'selected' : ''; ?>>Easy</option>
+                                <option value="Medium" <?php echo ($_POST['difficulty'] ?? '') === 'Medium' ? 'selected' : ''; ?>>Medium</option>
+                                <option value="Hard" <?php echo ($_POST['difficulty'] ?? '') === 'Hard' ? 'selected' : ''; ?>>Hard</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label required">Servings</label>
+                            <input type="number" name="servings" class="form-input" min="1" max="50" 
+                                   placeholder="4" value="<?php echo htmlspecialchars($_POST['servings'] ?? ''); ?>" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Prep Time (min)</label>
+                            <input type="number" name="prep_time" class="form-input" min="0" max="999" 
+                                   placeholder="30" value="<?php echo htmlspecialchars($_POST['prep_time'] ?? ''); ?>">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cook Time (min)</label>
+                        <input type="number" name="cook_time" class="form-input" min="0" max="999" 
+                               placeholder="45" value="<?php echo htmlspecialchars($_POST['cook_time'] ?? ''); ?>" style="max-width: 200px;">
+                    </div>
+                </div>
+
+                <!-- Ingredients -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-list"></i>
+                        Ingredients
+                    </h2>
+                    
+                    <div class="dynamic-list" id="ingredients-list">
+                        <?php 
+                        $ingredients = $_POST['ingredients'] ?? ['', ''];
+                        $quantities = $_POST['quantities'] ?? ['', ''];
+                        $units = $_POST['units'] ?? ['', ''];
+                        
+                        for ($i = 0; $i < max(2, count($ingredients)); $i++): 
+                        ?>
+                            <div class="list-item ingredient-item">
+                                <div class="item-number"><?php echo $i + 1; ?></div>
+                                <div class="item-content">
+                                    <div class="ingredient-inputs">
+                                        <input type="text" name="ingredients[]" class="form-input" 
+                                               placeholder="e.g. All-purpose flour" 
+                                               value="<?php echo htmlspecialchars($ingredients[$i] ?? ''); ?>">
+                                        <input type="number" step="0.01" name="quantities[]" class="form-input" 
+                                               placeholder="e.g. 2" 
+                                               value="<?php echo htmlspecialchars($quantities[$i] ?? ''); ?>">
+                                        <input type="text" name="units[]" class="form-input" 
+                                               placeholder="e.g. cups, g, ml" 
+                                               value="<?php echo htmlspecialchars(($units[$i] ?? '') ?: ''); ?>">
+                                    </div>
                                 </div>
+                                <?php if ($i >= 2): ?>
+                                    <button type="button" class="remove-btn" onclick="removeIngredient(this)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                <?php endif; ?>
                             </div>
-                            <?php if ($i >= 2): ?>
-                                <button type="button" class="remove-btn" onclick="removeIngredient(this)">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            <?php endif; ?>
-                        </div>
-                    <?php endfor; ?>
-                </div>
-                
-                <button type="button" class="add-btn" onclick="addIngredient()">
-                    <i class="fas fa-plus"></i>
-                    Add Ingredient
-                </button>
-            </div>
-
-            <!-- Instructions -->
-            <div class="form-section">
-                <h2 class="section-title">
-                    <i class="fas fa-clipboard-list"></i>
-                    Cooking Instructions
-                </h2>
-                
-                <div class="dynamic-list" id="instructions-list">
-                    <?php 
-                    $instructions = $_POST['instructions'] ?? ['', ''];
+                        <?php endfor; ?>
+                    </div>
                     
-                    for ($i = 0; $i < max(2, count($instructions)); $i++): 
-                    ?>
-                        <div class="list-item instruction-item">
-                            <div class="item-number"><?php echo $i + 1; ?></div>
-                            <div class="item-content">
-                                <textarea name="instructions[]" class="form-input form-textarea" 
-                                          placeholder="Describe this cooking step in detail..."
-                                          rows="3"><?php echo htmlspecialchars($instructions[$i] ?? ''); ?></textarea>
-                            </div>
-                            <?php if ($i >= 2): ?>
-                                <button type="button" class="remove-btn" onclick="removeInstruction(this)">
-                                    <i class="fas fa-times"></i>
-                                </button>
-                            <?php endif; ?>
-                        </div>
-                    <?php endfor; ?>
+                    <button type="button" class="add-btn" onclick="addIngredient()">
+                        <i class="fas fa-plus"></i>
+                        Add Ingredient
+                    </button>
                 </div>
-                
-                <button type="button" class="add-btn" onclick="addInstruction()">
-                    <i class="fas fa-plus"></i>
-                    Add Step
-                </button>
-            </div>
 
-            <!-- Submit Section -->
-            <div class="submit-section">
-                <button type="button" class="btn btn-secondary" onclick="window.location.href='../recipes.php'">
-                    <i class="fas fa-times"></i>
-                    Cancel
-                </button>
-                <button type="submit" class="btn btn-primary" id="submit-btn">
-                    <i class="fas fa-save"></i>
-                    Create Recipe
-                </button>
-            </div>
-        </form>
+                <!-- Instructions -->
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-clipboard-list"></i>
+                        Cooking Instructions
+                    </h2>
+                    
+                    <div class="dynamic-list" id="instructions-list">
+                        <?php 
+                        $instructions = $_POST['instructions'] ?? ['', ''];
+                        
+                        for ($i = 0; $i < max(2, count($instructions)); $i++): 
+                        ?>
+                            <div class="list-item instruction-item">
+                                <div class="item-number"><?php echo $i + 1; ?></div>
+                                <div class="item-content">
+                                    <textarea name="instructions[]" class="form-input form-textarea" 
+                                              placeholder="Describe this cooking step in detail..."
+                                              rows="3"><?php echo htmlspecialchars($instructions[$i] ?? ''); ?></textarea>
+                                </div>
+                                <?php if ($i >= 2): ?>
+                                    <button type="button" class="remove-btn" onclick="removeInstruction(this)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                <?php endif; ?>
+                            </div>
+                        <?php endfor; ?>
+                    </div>
+                    
+                    <button type="button" class="add-btn" onclick="addInstruction()">
+                        <i class="fas fa-plus"></i>
+                        Add Step
+                    </button>
+                </div>
+
+                <!-- Submit Section -->
+                <div class="submit-section">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='../recipes.php'">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        <i class="fas fa-save"></i>
+                        Create Recipe
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <script src="../assets/js/dropdown.js"></script>
-    <script>
-        function previewImage(event) {
-            var reader = new FileReader();
-            reader.onload = function(){
-                var output = document.getElementById('image-preview');
-                output.src = reader.result;
-                output.style.display = 'block';
-            };
-            reader.readAsDataURL(event.target.files[0]);
-        }
 
-        let ingredientCount = document.querySelectorAll('.ingredient-item').length;
-        let instructionCount = document.querySelectorAll('.instruction-item').length;
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const imageUploadBox = document.getElementById('image-upload-box');
+            const fileInput = document.getElementById('image');
+            const imagePreview = document.getElementById('image-preview');
+            const uploadPlaceholder = imageUploadBox.querySelector('.upload-placeholder');
+
+            // Trigger file input when the custom box is clicked
+            imageUploadBox.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Handle image selection and display preview
+            fileInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        imagePreview.src = e.target.result;
+                        imagePreview.style.display = 'block';
+                        uploadPlaceholder.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    imagePreview.style.display = 'none';
+                    uploadPlaceholder.style.display = 'flex';
+                }
+            });
+
+            // Initialize counters
+            window.ingredientCount = document.querySelectorAll('.ingredient-item').length;
+            window.instructionCount = document.querySelectorAll('.instruction-item').length;
+        });
 
         // Add ingredient function
         function addIngredient() {
-            ingredientCount++;
+            window.ingredientCount++;
             const ingredientsList = document.getElementById('ingredients-list');
             const newItem = document.createElement('div');
             newItem.className = 'list-item ingredient-item';
             newItem.innerHTML = `
-                <div class="item-number">${ingredientCount}</div>
+                <div class="item-number">${window.ingredientCount}</div>
                 <div class="item-content">
                     <div class="ingredient-inputs">
                         <input type="text" name="ingredients[]" class="form-input" placeholder="e.g. All-purpose flour">
@@ -988,7 +974,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setTimeout(() => {
                 item.remove();
                 updateIngredientNumbers();
-                ingredientCount--;
+                window.ingredientCount--;
             }, 300);
         }
 
@@ -1003,12 +989,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         // Add instruction function
         function addInstruction() {
-            instructionCount++;
+            window.instructionCount++;
             const instructionsList = document.getElementById('instructions-list');
             const newItem = document.createElement('div');
             newItem.className = 'list-item instruction-item';
             newItem.innerHTML = `
-                <div class="item-number">${instructionCount}</div>
+                <div class="item-number">${window.instructionCount}</div>
                 <div class="item-content">
                     <textarea name="instructions[]" class="form-input form-textarea" 
                               placeholder="Describe this cooking step in detail..." rows="3"></textarea>
@@ -1038,7 +1024,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             setTimeout(() => {
                 item.remove();
                 updateInstructionNumbers();
-                instructionCount--;
+                window.instructionCount--;
             }, 300);
         }
 
@@ -1050,8 +1036,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 numberElement.textContent = index + 1;
             });
         }
-
-
 
         // Form submission handling
         document.getElementById('recipe-form').addEventListener('submit', function(e) {
@@ -1070,16 +1054,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 .map(textarea => textarea.value.trim())
                 .filter(value => value !== '');
             
-            if (ingredients.length < 2) {
+            if (ingredients.length < 1) {
                 e.preventDefault();
-                alert('Please add at least 2 ingredients.');
+                alert('Please add at least 1 ingredient.');
                 resetSubmitButton();
                 return;
             }
             
-            if (instructions.length < 2) {
+            if (instructions.length < 1) {
                 e.preventDefault();
-                alert('Please add at least 2 cooking steps.');
+                alert('Please add at least 1 cooking step.');
                 resetSubmitButton();
                 return;
             }
@@ -1091,60 +1075,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             submitBtn.innerHTML = '<i class="fas fa-save"></i> Create Recipe';
         }
 
-        // Auto-save functionality (optional enhancement)
-        function saveProgress() {
-            const formData = new FormData(document.getElementById('recipe-form'));
-            const data = {};
-            
-            for (let [key, value] of formData.entries()) {
-                if (data[key]) {
-                    if (Array.isArray(data[key])) {
-                        data[key].push(value);
-                    } else {
-                        data[key] = [data[key], value];
-                    }
-                } else {
-                    data[key] = value;
-                }
-            }
-            
-            localStorage.setItem('recipe_draft', JSON.stringify(data));
-        }
-
-        // Auto-save every 30 seconds
-        setInterval(saveProgress, 30000);
-
-        // Load draft on page load
-        window.addEventListener('load', function() {
-            const draft = localStorage.getItem('recipe_draft');
-            if (draft && confirm('Would you like to restore your previous draft?')) {
-                const data = JSON.parse(draft);
-                
-                // Restore form fields
-                Object.keys(data).forEach(key => {
-                    const elements = document.querySelectorAll(`[name="${key}"]`);
-                    if (elements.length > 0) {
-                        if (Array.isArray(data[key])) {
-                            elements.forEach((element, index) => {
-                                if (data[key][index]) {
-                                    element.value = data[key][index];
-                                }
-                            });
-                        } else {
-                            elements[0].value = data[key];
-                        }
-                    }
-                });
-            }
-        });
-
-        // Clear draft on successful submission
-        window.addEventListener('beforeunload', function() {
-            if (document.getElementById('recipe-form').querySelector('.success-message')) {
-                localStorage.removeItem('recipe_draft');
-            }
-        });
-
         // Enhanced form validation
         function validateForm() {
             let isValid = true;
@@ -1152,10 +1082,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             requiredFields.forEach(field => {
                 if (!field.value.trim()) {
-                    field.style.borderColor = 'var(--error-color)';
+                    field.style.borderColor = 'var(--error)';
                     isValid = false;
                 } else {
-                    field.style.borderColor = 'var(--divider-color)';
+                    field.style.borderColor = 'rgba(255, 255, 255, 0.2)';
                 }
             });
             
@@ -1163,38 +1093,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         // Real-time validation
-        document.querySelectorAll('.form-input').forEach(input => {
+        document.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(input => {
             input.addEventListener('blur', function() {
                 if (this.hasAttribute('required') && !this.value.trim()) {
-                    this.style.borderColor = 'var(--error-color)';
+                    this.style.borderColor = 'var(--error)';
                 } else {
-                    this.style.borderColor = 'var(--divider-color)';
+                    this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
                 }
             });
             
             input.addEventListener('input', function() {
-                if (this.style.borderColor === 'rgb(244, 67, 54)') {
-                    this.style.borderColor = 'var(--divider-color)';
+                if (this.style.borderColor === 'rgb(255, 118, 117)') {
+                    this.style.borderColor = 'rgba(255, 255, 255, 0.2)';
                 }
             });
         });
-
-        // Smooth scroll to error messages
-        function scrollToError() {
-            const errorMessage = document.querySelector('.error-message');
-            if (errorMessage) {
-                errorMessage.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'center' 
-                });
-            }
-        }
 
         // Character counter for description
         const descriptionField = document.querySelector('textarea[name="description"]');
         if (descriptionField) {
             const counter = document.createElement('div');
-            counter.style.cssText = 'text-align: right; font-size: 0.8rem; color: var(--secondary-text); margin-top: 0.5rem;';
+            counter.style.cssText = 'text-align: right; font-size: 0.8rem; color: rgba(255, 255, 255, 0.6); margin-top: 0.5rem;';
             descriptionField.parentNode.appendChild(counter);
             
             function updateCounter() {
@@ -1202,11 +1121,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 counter.textContent = `${length}/500 characters`;
                 
                 if (length > 500) {
-                    counter.style.color = 'var(--error-color)';
+                    counter.style.color = 'var(--error)';
                 } else if (length > 400) {
-                    counter.style.color = 'var(--warning-color)';
+                    counter.style.color = 'var(--warning)';
                 } else {
-                    counter.style.color = 'var(--secondary-text)';
+                    counter.style.color = 'rgba(255, 255, 255, 0.6)';
                 }
             }
             
@@ -1214,83 +1133,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             updateCounter();
         }
 
-        // Ingredient suggestions (could be enhanced with API)
-        const ingredientInputs = document.querySelectorAll('input[name="ingredients[]"]');
-        const commonIngredients = [
-            'All-purpose flour', 'Sugar', 'Salt', 'Black pepper', 'Olive oil',
-            'Butter', 'Eggs', 'Milk', 'Garlic', 'Onion', 'Tomatoes',
-            'Chicken breast', 'Ground beef', 'Rice', 'Pasta'
-        ];
-
-        function addIngredientSuggestions(input) {
-            input.addEventListener('input', function() {
-                const value = this.value.toLowerCase();
-                if (value.length > 2) {
-                    const suggestions = commonIngredients.filter(ingredient => 
-                        ingredient.toLowerCase().includes(value)
-                    );
-                    
-                    // Simple suggestion implementation
-                    if (suggestions.length > 0 && !suggestions.includes(this.value)) {
-                        this.setAttribute('placeholder', suggestions[0]);
-                    }
-                }
-            });
-        }
-
-        // Apply suggestions to existing inputs
-        ingredientInputs.forEach(addIngredientSuggestions);
-
         // Keyboard shortcuts
         document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey || e.metaKey) {
-                switch(e.key) {
-                    case 's':
-                        e.preventDefault();
-                        saveProgress();
-                        break;
-                    case 'Enter':
-                        if (e.shiftKey) {
-                            e.preventDefault();
-                            document.getElementById('recipe-form').dispatchEvent(new Event('submit'));
-                        }
-                        break;
-                }
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                // Save functionality removed as per request
             }
         });
 
         console.log('Recipe creation form loaded successfully!');
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const imageUploadBox = document.getElementById('image-upload-box');
-            const fileInput = document.getElementById('image');
-            const imagePreview = document.getElementById('image-preview');
-            const uploadPlaceholder = imageUploadBox.querySelector('.upload-placeholder');
-
-            // Trigger file input when the custom box is clicked
-            imageUploadBox.addEventListener('click', () => {
-                fileInput.click();
-            });
-
-            // Handle image selection and display preview
-            fileInput.addEventListener('change', function() {
-                const file = this.files[0];
-                if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        imagePreview.src = e.target.result;
-                        imagePreview.style.display = 'block';
-                        uploadPlaceholder.style.display = 'none'; // Hide the placeholder text
-                    };
-                    reader.readAsDataURL(file);
-                } else {
-                    imagePreview.style.display = 'none';
-                    uploadPlaceholder.style.display = 'flex'; // Show the placeholder again if no file is selected
-                }
-            });
-        });
-        
     </script>
 </body>
 </html>

@@ -55,7 +55,7 @@ function loginUser($userData) {
     $_SESSION['first_name'] = $userData['first_name'];
     $_SESSION['last_name'] = $userData['last_name'];
     $_SESSION['username'] = $userData['username'];
-    $_SESSION['user_role'] = $userData['role'];
+    $_SESSION['user_role'] = $userData['role_name'];
     $_SESSION['profile_image'] = $userData['profile_image'];
     $_SESSION['bio'] = $userData['bio'];
     $_SESSION['login_time'] = time();

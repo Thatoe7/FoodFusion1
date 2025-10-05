@@ -1,16 +1,18 @@
 // Profile dropdown functionality
 function toggleProfileDropdown() {
-    document.getElementById('profile-dropdown').classList.toggle('show');
+    const dropdown = document.getElementById('profile-dropdown');
+    dropdown.classList.toggle('show');
 }
 
 // Close dropdown when clicking outside
-window.addEventListener('click', function(e) {
+document.addEventListener('click', function(e) {
     if (!e.target.closest('.profile-dropdown')) {
-        document.getElementById('profile-dropdown').classList.remove('show');
+        const dropdown = document.getElementById('profile-dropdown');
+        dropdown.classList.remove('show');
     }
 });
 
-// Scroll animations
+// Enhanced scroll animations
 const observerOptions = {
     threshold: 0.1,
     rootMargin: '0px 0px -50px 0px'
@@ -21,13 +23,15 @@ const observer = new IntersectionObserver(function(entries) {
         if (entry.isIntersecting) {
             entry.target.style.opacity = '1';
             entry.target.style.transform = 'translateY(0)';
+            entry.target.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
         }
     });
 }, observerOptions);
 
 // Initialize animations
 document.addEventListener('DOMContentLoaded', function() {
-    const animateElements = document.querySelectorAll('.team-card, .value-card, .stat-card');
+    // Animate elements on scroll
+    const animateElements = document.querySelectorAll('.team-card, .value-card, .stat-card, .about-text, .about-visual');
     animateElements.forEach((el, index) => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(30px)';
@@ -55,8 +59,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Dynamic year in footer
     const currentYear = new Date().getFullYear();
-    const copyrightText = document.querySelector('.footer-bottom p');
-    copyrightText.innerHTML = copyrightText.innerHTML.replace('2024', currentYear);
+    const copyrightText = document.querySelector('.copyright');
+    if (copyrightText) {
+        copyrightText.innerHTML = copyrightText.innerHTML.replace('2025', currentYear);
+    }
 });
 
 // Smooth scrolling for internal links
@@ -73,14 +79,35 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     });
 });
 
-// Navbar background effect on scroll
+// Enhanced navbar scroll effect
 window.addEventListener('scroll', function() {
     const navbar = document.querySelector('.navbar');
-    if (window.scrollY > 100) {
-        navbar.style.background = 'rgba(255, 255, 255, 0.95)';
-        navbar.style.backdropFilter = 'blur(10px)';
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
     } else {
-        navbar.style.background = 'var(--primary-bg)';
-        navbar.style.backdropFilter = 'none';
+        navbar.classList.remove('scrolled');
+    }
+});
+
+// Mobile menu functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const mobileToggle = document.getElementById('mobileMenuToggle');
+    const navMenu = document.getElementById('navMenu');
+    
+    if (mobileToggle && navMenu) {
+        mobileToggle.addEventListener('click', function() {
+            navMenu.classList.toggle('active');
+            this.querySelector('i').classList.toggle('fa-bars');
+            this.querySelector('i').classList.toggle('fa-times');
+        });
+        
+        // Close mobile menu when clicking on a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                navMenu.classList.remove('active');
+                mobileToggle.querySelector('i').classList.add('fa-bars');
+                mobileToggle.querySelector('i').classList.remove('fa-times');
+            });
+        });
     }
 });

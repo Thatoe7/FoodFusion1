@@ -111,25 +111,86 @@ function getFileSize($filePath) {
     <meta name="description" content="Download recipe cards, cooking tutorials, and instructional videos. Master various cooking techniques and kitchen hacks with our comprehensive culinary resources.">
     
     <!-- Stylesheets -->
-    <link rel="stylesheet" href="assets/css/jevelin-theme.css">
     <link rel="stylesheet" href="assets/css/header.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Page-specific styles */
-        body {
-            padding-top: 80px;
-            background: linear-gradient(135deg, #FAFBFC 0%, #F8F9FA 100%);
+        /* ========== GLOBAL IMPROVEMENTS ========== */
+        :root {
+            --primary: #1C1C1C;
+            --secondary: #2d2d2d;
+            --light: #f5f6fa;
+            --dark: #1a1d29;
+            --gray: #6b7280;
+            --accent: #667eea;
+            --accent-light: #764ba2;
+            --card-radius: 15px;
+            --transition: all 0.3s ease;
         }
-        
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--light);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding-top: 80px;
+        }
+
+        /* ========== MAIN CONTENT IMPROVEMENTS ========== */
+        .main-content {
+            width: 100%;
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 400;
+            margin-bottom: 2rem;
+        }
+
+        /* ========== HERO SECTION IMPROVEMENTS ========== */
         .hero-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             color: white;
             padding: 4rem 0;
             text-align: center;
             position: relative;
             overflow: hidden;
+            border-radius: var(--card-radius);
+            margin-bottom: 40px;
         }
         
         .hero-section::before {
@@ -164,18 +225,55 @@ function getFileSize($filePath) {
             margin-bottom: 2rem;
             line-height: 1.6;
         }
-        
-        .main-content {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 3rem 2rem;
+
+        /* ========== STATS SECTION IMPROVEMENTS ========== */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
         }
         
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--light);
+            margin-bottom: 0.25rem;
+        }
+        
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        /* ========== FILTERS SECTION IMPROVEMENTS ========== */
         .filters-section {
-            background: white;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
             padding: 2rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--card-shadow);
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             margin-bottom: 3rem;
         }
         
@@ -193,16 +291,18 @@ function getFileSize($filePath) {
         .search-input {
             width: 100%;
             padding: 0.75rem 1rem 0.75rem 3rem;
-            border: 2px solid var(--divider-color);
-            border-radius: var(--border-radius);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--card-radius);
             font-size: 1rem;
             transition: var(--transition);
+            color: var(--light);
         }
         
         .search-input:focus {
             outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
         }
         
         .search-icon {
@@ -210,9 +310,66 @@ function getFileSize($filePath) {
             left: 1rem;
             top: 50%;
             transform: translateY(-50%);
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
         
+        select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--card-radius);
+            font-size: 1rem;
+            color: var(--light);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(1px);
+            color: var(--light);
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+        
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            color: var(--light);
+        }
+        
+        .clear-filters {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1rem;
+            border-radius: var(--card-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .clear-filters:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            color: var(--light);
+        }
+
+        /* ========== RESOURCES GRID IMPROVEMENTS ========== */
         .resources-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -220,29 +377,30 @@ function getFileSize($filePath) {
         }
         
         .resource-card {
-            background: white;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--card-shadow);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             overflow: hidden;
             transition: var(--transition);
-            border: 1px solid var(--divider-color);
         }
         
         .resource-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(102, 126, 234, 0.3);
         }
         
         .resource-header {
             padding: 1.5rem;
-            border-bottom: 1px solid var(--divider-color);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
         
         .resource-type {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: var(--gradient-accent);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             color: white;
             padding: 0.25rem 0.75rem;
             border-radius: 20px;
@@ -254,13 +412,13 @@ function getFileSize($filePath) {
         .resource-title {
             font-size: 1.25rem;
             font-weight: 600;
-            color: var(--primary-text);
+            color: var(--light);
             margin-bottom: 0.5rem;
             line-height: 1.3;
         }
         
         .resource-description {
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             font-size: 0.9rem;
             line-height: 1.5;
         }
@@ -275,7 +433,7 @@ function getFileSize($filePath) {
             align-items: center;
             margin-bottom: 1rem;
             font-size: 0.85rem;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
         
         .resource-author {
@@ -285,7 +443,7 @@ function getFileSize($filePath) {
         }
         
         .resource-size {
-            background: var(--light-gray);
+            background: rgba(255, 255, 255, 0.1);
             padding: 0.25rem 0.5rem;
             border-radius: 12px;
             font-weight: 500;
@@ -293,11 +451,11 @@ function getFileSize($filePath) {
         
         .download-btn {
             width: 100%;
-            background: var(--gradient-accent);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             color: white;
             border: none;
             padding: 0.75rem 1rem;
-            border-radius: var(--border-radius);
+            border-radius: var(--card-radius);
             font-weight: 500;
             cursor: pointer;
             transition: var(--transition);
@@ -310,131 +468,421 @@ function getFileSize($filePath) {
         
         .download-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            color: white;
         }
-        
-        .stats-section {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
-        }
-        
-        .stat-card {
-            background: white;
-            padding: 1.5rem;
-            border-radius: var(--border-radius-lg);
-            box-shadow: var(--card-shadow);
-            text-align: center;
-            border: 1px solid var(--divider-color);
-        }
-        
-        .stat-icon {
-            font-size: 2rem;
-            color: var(--accent-color);
-            margin-bottom: 0.5rem;
-        }
-        
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary-text);
-            margin-bottom: 0.25rem;
-        }
-        
-        .stat-label {
-            color: var(--secondary-text);
-            font-size: 0.9rem;
-        }
-        
+
+        /* ========== EMPTY STATE IMPROVEMENTS ========== */
         .empty-state {
             text-align: center;
             padding: 4rem 2rem;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
         
         .empty-icon {
             font-size: 4rem;
-            color: var(--divider-color);
+            color: rgba(255, 255, 255, 0.2);
             margin-bottom: 1rem;
         }
-        
-        .clear-filters {
-            background: var(--secondary-text);
+
+        /* ========== UPLOAD MODAL IMPROVEMENTS ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--secondary);
+            border-radius: var(--card-radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--light);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--card-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+            color: var(--light);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        /* File Upload Styles */
+        .file-upload {
+            position: relative;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: var(--card-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            justify-content: center;
+            color: var(--light);
+        }
+
+        .file-upload-label:hover {
+            border-color: var(--accent);
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .file-info {
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-align: center;
+        }
+
+        /* Upload Progress */
+        .upload-progress {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--card-radius);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+        }
+
+        /* Floating Action Button */
+        .upload-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 999;
+        }
+
+        .fab-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             color: white;
             border: none;
-            padding: 0.75rem 1rem;
-            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .fab-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Success Message */
+        .upload-success {
+            background: rgba(21, 87, 36, 0.3);
+            color: #d4edda;
+            padding: 1rem;
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(195, 230, 203, 0.3);
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* Delete Button */
+        .delete-resource-btn {
+            margin-top: 0.75rem;
+            width: 100%;
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+            border-radius: var(--card-radius);
+            padding: 0.5rem;
+            font-weight: 500;
             cursor: pointer;
             transition: var(--transition);
         }
-        
-        .clear-filters:hover {
-            background: var(--primary-text);
+
+        .delete-resource-btn:hover {
+            background: rgba(244, 67, 54, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* ========== BOTTOM SECTION ========== */
+        .bottom-section {
+            margin-top: 4rem;
+            text-align: center;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            transform: translateY(-2px);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.8s ease forwards;
         }
         
-        /* Responsive Design */
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 1200px) {
+            .main-content {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .filters-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 1rem;
+            }
+            
+            .resources-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            }
+        }
+
         @media (max-width: 768px) {
             .hero-title {
-                font-size: 2rem;
+                font-size: 2.5rem;
+            }
+            
+            .hero-section {
+                padding: 3rem 0;
             }
             
             .filters-grid {
                 grid-template-columns: 1fr;
-                gap: 1rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
             }
             
             .resources-grid {
                 grid-template-columns: 1fr;
             }
             
-            .main-content {
-                padding: 2rem 1rem;
+            .modal {
+                padding: 1rem;
+            }
+            
+            .upload-fab {
+                bottom: 1rem;
+                right: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .stats-section {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             }
         }
     </style>
 </head>
 <body>
+
     <?php include 'includes/header.php'; ?>
     
-    <!-- Hero Section -->
-    <section class="hero-section">
-        <div class="hero-content">
-            <h1 class="hero-title">Culinary Resources</h1>
-            <p class="hero-subtitle">
-                Discover our comprehensive collection of recipe cards, cooking tutorials, and instructional videos. 
-                Master various cooking techniques and kitchen hacks with resources created by our community of culinary experts.
-            </p>
-        </div>
-    </section>
-    
     <!-- Main Content -->
-    <main class="main-content">
+    <div class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section animate-fade">
+            <div class="hero-content">
+                <h1 class="hero-title">Culinary Resources</h1>
+                <p class="hero-subtitle">
+                    Discover our comprehensive collection of recipe cards, cooking tutorials, and instructional videos. 
+                    Master various cooking techniques and kitchen hacks with resources created by our community of culinary experts.
+                </p>
+            </div>
+        </section>
         
         <!-- Statistics Section -->
         <section class="stats-section">
-            <div class="stat-card">
+            <div class="stat-card animate-fade delay-1">
                 <div class="stat-icon">
                     <i class="fas fa-file-pdf"></i>
                 </div>
                 <div class="stat-number"><?php echo count(array_filter($resources, function($r) { return strtolower($r['type_name']) === 'pdf'; })); ?></div>
                 <div class="stat-label">PDF Guides</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card animate-fade delay-2">
                 <div class="stat-icon">
                     <i class="fas fa-play-circle"></i>
                 </div>
                 <div class="stat-number"><?php echo count(array_filter($resources, function($r) { return strtolower($r['type_name']) === 'video'; })); ?></div>
                 <div class="stat-label">Video Tutorials</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card animate-fade delay-3">
                 <div class="stat-icon">
                     <i class="fas fa-utensils"></i>
                 </div>
                 <div class="stat-number"><?php echo count(array_filter($resources, function($r) { return strtolower($r['type_name']) === 'recipe card'; })); ?></div>
                 <div class="stat-label">Recipe Cards</div>
             </div>
-            <div class="stat-card">
+            <div class="stat-card animate-fade delay-4">
                 <div class="stat-icon">
                     <i class="fas fa-download"></i>
                 </div>
@@ -443,10 +891,85 @@ function getFileSize($filePath) {
             </div>
         </section>
         
+        <!-- Upload Resource Modal -->
+        <div id="uploadModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> Upload Resource</h3>
+                    <button type="button" class="close-btn">&times;</button>
+                </div>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label for="resourceTitle">Title *</label>
+                            <input type="text" id="resourceTitle" name="title" required 
+                                   placeholder="Enter resource title...">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="resourceDescription">Description *</label>
+                            <textarea id="resourceDescription" name="description" required 
+                                      placeholder="Describe your resource..." rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="resourceType">Type *</label>
+                                <select id="resourceType" name="type_id" required>
+                                    <option value="">Select type...</option>
+                                    <?php foreach ($types as $type): ?>
+                                        <option value="<?php echo $type['type_id']; ?>">
+                                            <?php echo htmlspecialchars($type['type_name']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="resourceFile">File *</label>
+                                <div class="file-upload">
+                                    <input type="file" id="resourceFile" name="resource_file" 
+                                           accept=".pdf,.jpg,.jpeg,.png,.mp4,.mov,.avi,.doc,.docx" required>
+                                    <label for="resourceFile" class="file-upload-label">
+                                        <i class="fas fa-file-upload"></i>
+                                        <span>Choose File</span>
+                                    </label>
+                                    <div class="file-info" id="fileInfo">No file chosen</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="upload-progress" id="uploadProgress" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill"></div>
+                            </div>
+                            <div class="progress-text" id="progressText">0%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline close-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Upload Resource
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Upload Button -->
+        <?php if ($user_logged_in): ?>
+        <div class="upload-fab">
+            <button id="uploadFab" class="fab-btn" title="Upload Resource">
+                <i class="fas fa-plus"></i>
+            </button>
+        </div>
+        <?php endif; ?>
+        
         <!-- Filters Section -->
-        <section class="filters-section">
-            <h3 style="margin-bottom: 1.5rem; color: var(--primary-text);">
-                <i class="fas fa-filter" style="margin-right: 0.5rem; color: var(--accent-color);"></i>
+        <section class="filters-section animate-fade">
+            <h3 style="margin-bottom: 1.5rem; color: var(--light);">
+                <i class="fas fa-filter" style="margin-right: 0.5rem; color: var(--accent);"></i>
                 Filter Resources
             </h3>
             
@@ -496,7 +1019,7 @@ function getFileSize($filePath) {
         <!-- Resources Grid -->
         <section class="resources-section">
             <?php if (isset($error_message)): ?>
-                <div class="alert alert-error">
+                <div class="alert alert-error" style="background: rgba(244, 67, 54, 0.2); color: #f44336; padding: 1rem; border-radius: var(--card-radius); border: 1px solid rgba(244, 67, 54, 0.3); margin-bottom: 2rem;">
                     <i class="fas fa-exclamation-triangle"></i>
                     <?php echo htmlspecialchars($error_message); ?>
                 </div>
@@ -522,8 +1045,8 @@ function getFileSize($filePath) {
                 </div>
             <?php else: ?>
                 <div class="resources-grid">
-                    <?php foreach ($resources as $resource): ?>
-                        <div class="resource-card">
+                    <?php foreach ($resources as $index => $resource): ?>
+                        <div class="resource-card animate-fade delay-<?php echo ($index % 5) + 1; ?>">
                             <div class="resource-header">
                                 <div class="resource-type">
                                     <i class="<?php echo getFileIcon($resource['type_name']); ?>"></i>
@@ -536,7 +1059,6 @@ function getFileSize($filePath) {
                                     <?php echo htmlspecialchars($resource['description']); ?>
                                 </p>
                             </div>
-                            
                             <div class="resource-body">
                                 <div class="resource-meta">
                                     <div class="resource-author">
@@ -547,13 +1069,17 @@ function getFileSize($filePath) {
                                         <?php echo getFileSize($resource['file_path']); ?>
                                     </div>
                                 </div>
-                                
                                 <a href="api/track_download.php?resource_id=<?php echo $resource['resource_id']; ?>" 
                                    class="download-btn"
                                    target="_blank">
                                     <i class="fas fa-download"></i>
                                     Download Resource
                                 </a>
+                                <?php if ($user_logged_in && $user && $user['user_id'] == $resource['user_id']): ?>
+                                    <button class="delete-resource-btn" data-resource-id="<?php echo $resource['resource_id']; ?>">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                <?php endif; ?>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -561,13 +1087,13 @@ function getFileSize($filePath) {
             <?php endif; ?>
         </section>
         
-        <!-- Additional Information -->
-        <section style="margin-top: 4rem; text-align: center; padding: 3rem; background: white; border-radius: var(--border-radius-lg); box-shadow: var(--card-shadow);">
-            <h2 style="color: var(--primary-text); margin-bottom: 1rem;">
-                <i class="fas fa-lightbulb" style="color: var(--accent-color); margin-right: 0.5rem;"></i>
+        <!-- Bottom Section -->
+        <section class="bottom-section animate-fade">
+            <h2 style="color: var(--light); margin-bottom: 1rem;">
+                <i class="fas fa-lightbulb" style="color: var(--accent); margin-right: 0.5rem;"></i>
                 Need More Resources?
             </h2>
-            <p style="color: var(--secondary-text); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            <p style="color: rgba(255, 255, 255, 0.7); margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
                 Can't find what you're looking for? Our community is always creating new content. 
                 Join our community to request specific resources or contribute your own!
             </p>
@@ -582,13 +1108,151 @@ function getFileSize($filePath) {
                 </a>
             </div>
         </section>
-    </main>
+    </div>
     
     <?php include 'includes/footer.php'; ?>
     
     <!-- Scripts -->
-    <script src="assets/js/dropdown.js"></script>
     <script>
+        // Upload Modal Functionality
+        const uploadModal = document.getElementById('uploadModal');
+        const uploadFab = document.getElementById('uploadFab');
+        const closeButtons = document.querySelectorAll('.close-btn');
+        const uploadForm = document.getElementById('uploadForm');
+        const fileInput = document.getElementById('resourceFile');
+        const fileInfo = document.getElementById('fileInfo');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+
+        // Open modal
+        if (uploadFab) {
+            uploadFab.addEventListener('click', () => {
+                uploadModal.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            });
+        }
+
+        // Close modal
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                uploadModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                resetForm();
+            });
+        });
+
+        // Close modal when clicking outside
+        uploadModal.addEventListener('click', (e) => {
+            if (e.target === uploadModal) {
+                uploadModal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                resetForm();
+            }
+        });
+
+        // File input change handler
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                fileInfo.textContent = `${file.name} (${fileSize} MB)`;
+                fileInfo.style.color = 'var(--light)';
+            } else {
+                fileInfo.textContent = 'No file chosen';
+                fileInfo.style.color = 'rgba(255, 255, 255, 0.7)';
+            }
+        });
+
+        // Form submission (AJAX, category_id=1 for culinary)
+        uploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(uploadForm);
+            formData.append('category_id', 1);
+            // Rename file field to 'file' for backend compatibility
+            if (formData.has('resource_file')) {
+                formData.append('file', formData.get('resource_file'));
+                formData.delete('resource_file');
+            }
+            uploadProgress.style.display = 'block';
+            try {
+                const response = await fetch('api/upload_resource.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showSuccessMessage('Resource uploaded successfully!');
+                    setTimeout(() => {
+                        uploadModal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                        resetForm();
+                        location.reload();
+                    }, 1200);
+                } else {
+                    throw new Error(result.message || 'Upload failed');
+                }
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+                console.error('Upload error:', error);
+            } finally {
+                uploadProgress.style.display = 'none';
+            }
+        });
+        
+        // Delete Resource (AJAX)
+        document.querySelectorAll('.delete-resource-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (!confirm('Are you sure you want to delete this resource?')) return;
+                const resourceId = this.getAttribute('data-resource-id');
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+                fetch('api/delete_resource.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: 'resource_id=' + encodeURIComponent(resourceId)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        this.innerHTML = '<i class="fas fa-check"></i> Deleted';
+                        setTimeout(() => { location.reload(); }, 900);
+                    } else {
+                        this.innerHTML = '<i class="fas fa-times"></i> Failed';
+                        this.disabled = false;
+                        alert(data.message || 'Delete failed.');
+                    }
+                })
+                .catch(() => {
+                    this.innerHTML = '<i class="fas fa-times"></i> Failed';
+                    this.disabled = false;
+                    alert('Delete failed.');
+                });
+            });
+        });
+
+        function resetForm() {
+            uploadForm.reset();
+            fileInfo.textContent = 'No file chosen';
+            fileInfo.style.color = 'rgba(255, 255, 255, 0.7)';
+            uploadProgress.style.display = 'none';
+            progressFill.style.width = '0%';
+            progressText.textContent = '0%';
+        }
+
+        function showSuccessMessage(message) {
+            // Create or show success message
+            let successMsg = document.querySelector('.upload-success');
+            if (!successMsg) {
+                successMsg = document.createElement('div');
+                successMsg.className = 'upload-success';
+                uploadForm.parentNode.insertBefore(successMsg, uploadForm);
+            }
+            
+            successMsg.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            successMsg.style.display = 'block';
+        }
+
         // Auto-submit form on select change
         document.getElementById('type').addEventListener('change', function() {
             this.form.submit();
@@ -607,18 +1271,19 @@ function getFileSize($filePath) {
             });
         });
         
-        // Smooth scroll for internal links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+        // Add scroll animation observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-fade');
                 }
             });
+        }, {
+            threshold: 0.1
+        });
+        
+        document.querySelectorAll('.resource-card, .stat-card, .filters-section, .bottom-section').forEach(el => {
+            observer.observe(el);
         });
     </script>
 </body>

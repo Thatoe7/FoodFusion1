@@ -96,8 +96,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hashedPassword = PasswordUtils::hashPassword($password);
                 
                 $stmt = $pdo->prepare("
-                    INSERT INTO Users (first_name, last_name, username, email, password_hash, role) 
-                    VALUES (?, ?, ?, ?, ?, 'user')
+                    INSERT INTO Users (first_name, last_name, username, email, password_hash, role_id) 
+                    VALUES (?, ?, ?, ?, ?, 1) -- Default role_id for 'user' is 1
                 ");
                 
                 if ($stmt->execute([$firstName, $lastName, $username, $email, $hashedPassword])) {
@@ -110,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'last_name' => $lastName,
                         'username' => $username,
                         'email' => $email,
-                        'role' => 'user'
+                        'role_name' => 'user'
                     ];
                     
                     loginUser($userData);
@@ -148,17 +148,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     <style>
         :root {
-            --primary-bg: #FAFBFC;
-            --primary-text: #2C3E50;
-            --secondary-text: #7F8C8D;
-            --accent-color: #6C5CE7;
-            --hover-color: #A29BFE;
-            --divider-color: #E0E0E0;
+            --primary: #1C1C1C;
+            --secondary: #2d2d2d;
+            --light: #f5f6fa;
+            --dark: #1a1d29;
+            --gray: #6b7280;
+            --accent: #6C5CE7;
+            --accent-light: #8a7eec;
+            --card-radius: 15px;
+            --transition: all 0.3s ease;
             --error-color: #E53E3E;
             --success-color: #38A169;
             --warning-color: #DD6B20;
-            --card-shadow: rgba(0, 0, 0, 0.1);
-            --transition: all 0.3s ease;
         }
 
         * {
@@ -169,30 +170,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            color: var(--primary-text);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--light);
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 2rem;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
         }
 
         .auth-container {
-            background: var(--primary-bg);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px var(--card-shadow);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: var(--card-radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
             overflow: hidden;
             width: 100%;
             max-width: 1000px;
             display: grid;
             grid-template-columns: 1fr 1fr;
             min-height: 700px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .auth-visual {
-            background: linear-gradient(135deg, var(--accent-color) 0%, var(--hover-color) 100%);
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
             position: relative;
             display: flex;
             align-items: center;
@@ -253,7 +259,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-family: 'Poppins', sans-serif;
             font-size: 1.8rem;
             font-weight: 700;
-            color: var(--accent-color);
+            background: linear-gradient(135deg, var(--light) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
         .form-title {
@@ -261,21 +270,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-size: 2rem;
             font-weight: 600;
             margin-bottom: 0.5rem;
-            color: var(--primary-text);
+            color: var(--light);
         }
 
         .form-subtitle {
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             margin-bottom: 1.5rem;
         }
 
         .error-list {
-            background: #fed7d7;
+            background: rgba(229, 62, 62, 0.1);
             color: var(--error-color);
             padding: 1rem;
             border-radius: 8px;
             margin-bottom: 1.5rem;
-            border: 1px solid #feb2b2;
+            border: 1px solid rgba(229, 62, 62, 0.3);
+            backdrop-filter: blur(5px);
         }
 
         .error-list ul {
@@ -301,24 +311,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .form-label {
             display: block;
             margin-bottom: 0.5rem;
-            color: var(--primary-text);
+            color: var(--light);
             font-weight: 500;
         }
 
         .form-input {
             width: 100%;
             padding: 1rem;
-            border: 2px solid var(--divider-color);
+            border: 2px solid rgba(255, 255, 255, 0.2);
             border-radius: 10px;
             font-size: 1rem;
             transition: var(--transition);
             font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
         }
 
         .form-input:focus {
             outline: none;
-            border-color: var(--accent-color);
-            box-shadow: 0 0 0 3px rgba(255, 112, 67, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
         }
 
         .form-input.error {
@@ -340,7 +352,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             cursor: pointer;
             font-size: 1.1rem;
         }
@@ -357,7 +369,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .strength-bar {
             width: 100%;
             height: 6px;
-            background: var(--divider-color);
+            background: rgba(255, 255, 255, 0.2);
             border-radius: 3px;
             overflow: hidden;
             margin-bottom: 0.5rem;
@@ -396,7 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .strength-text {
             font-size: 0.85rem;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .password-requirements {
@@ -408,7 +420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: flex;
             align-items: center;
             margin-bottom: 0.2rem;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .requirement.met {
@@ -430,18 +442,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .checkbox {
             width: 18px;
             height: 18px;
-            accent-color: var(--accent-color);
+            accent-color: var(--accent);
             margin-top: 0.2rem;
         }
 
         .checkbox-label {
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
             font-size: 0.9rem;
             line-height: 1.4;
         }
 
         .checkbox-label a {
-            color: var(--accent-color);
+            color: var(--accent);
             text-decoration: none;
         }
 
@@ -464,16 +476,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .btn-primary {
-            background: var(--accent-color);
+            background: var(--accent);
             color: white;
             width: 100%;
             margin-bottom: 1.5rem;
         }
 
         .btn-primary:hover {
-            background: var(--hover-color);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(255, 112, 67, 0.3);
+            background: var(--accent-light);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.3);
         }
 
         .btn-primary:disabled {
@@ -486,7 +498,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-align: center;
             margin: 1.5rem 0;
             position: relative;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.5);
         }
 
         .divider::before {
@@ -496,21 +508,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             right: 0;
             height: 1px;
-            background: var(--divider-color);
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .divider span {
-            background: var(--primary-bg);
+            background: rgba(255, 255, 255, 0.05);
             padding: 0 1rem;
+            backdrop-filter: blur(5px);
         }
 
         .signin-link {
             text-align: center;
-            color: var(--secondary-text);
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .signin-link a {
-            color: var(--accent-color);
+            color: var(--accent);
             text-decoration: none;
             font-weight: 600;
         }
@@ -1105,7 +1118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             const field = document.getElementById(fieldId);
             const counter = document.createElement('div');
             counter.style.fontSize = '0.8rem';
-            counter.style.color = 'var(--secondary-text)';
+            counter.style.color = 'rgba(255, 255, 255, 0.7)';
             counter.style.textAlign = 'right';
             counter.style.marginTop = '0.3rem';
             
@@ -1120,7 +1133,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else if (remaining < 0) {
                     counter.style.color = 'var(--error-color)';
                 } else {
-                    counter.style.color = 'var(--secondary-text)';
+                    counter.style.color = 'rgba(255, 255, 255, 0.7)';
                 }
             }
             
@@ -1137,5 +1150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         console.log('Registration form JavaScript loaded successfully');
     </script>
+<script src="../assets/js/smart-back.js"></script>
 </body>
 </html>
